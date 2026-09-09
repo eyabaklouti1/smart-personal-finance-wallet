@@ -7,28 +7,37 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
+use App\Enums\RoleEnum;
+
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'nom' => fake()->lastName(),
+
+            'prenom' => fake()->firstName(),
+
+            'email' => fake()
+                ->unique()
+                ->safeEmail(),
+
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+
+            'password' => static::$password ??=
+                Hash::make('password'),
+
+            'role' => RoleEnum::UTILISATEUR->value,
+
+            'revenu_mensuel' => 2500,
+
+            'solde' => 0,
+
             'remember_token' => Str::random(10),
         ];
     }

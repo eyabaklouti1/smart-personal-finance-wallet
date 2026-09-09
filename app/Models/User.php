@@ -9,24 +9,50 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Enums\RoleEnum;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'nom',
+        'prenom',
+        'email',
+        'password',
+        'revenu_mensuel',
+        'solde',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+
             'password' => 'hashed',
+
+            'role' => RoleEnum::class,
+
+            'revenu_mensuel' => 'decimal:2',
+
+            'solde' => 'decimal:2',
         ];
+    }
+
+    public function isUtilisateur(): bool
+    {
+        return $this->role === RoleEnum::UTILISATEUR;
+    }
+
+    public function isAdministrateur(): bool
+    {
+        return $this->role === RoleEnum::ADMINISTRATEUR;
     }
 }
