@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -51,4 +52,21 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_administrator_can_logout(): void
+{
+    $admin = User::factory()->create([
+        'role' => RoleEnum::ADMINISTRATEUR,
+        'revenu_mensuel' => null,
+        'solde' => null,
+    ]);
+
+    $response = $this
+        ->actingAs($admin)
+        ->post('/logout');
+
+    $this->assertGuest();
+
+    $response->assertRedirect('/');
+}
 }

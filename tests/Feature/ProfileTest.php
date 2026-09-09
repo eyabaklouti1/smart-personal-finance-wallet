@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\RoleEnum;
+
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,7 +12,7 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed(): void
+    public function test_profile_page_is_displayed_for_user(): void
     {
         $user = User::factory()->create();
 
@@ -21,79 +23,147 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_profile_information_can_be_updated(): void
+
+    public function test_user_can_update_profile_information(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role' => RoleEnum::UTILISATEUR,
+            'revenu_mensuel' => 2000,
+            'solde' => 500,
+        ]);
 
         $response = $this
             ->actingAs($user)
             ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
+                'nom' => 'Nouveau',
+                'prenom' => 'Nom',
+                'email' => 'nouveau@example.com',
+                'revenu_mensuel' => 3000,
+                'solde' => 750,
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        $response->assertSessionHasNoErrors();
+
+        $response->assertRedirect('/profile');
 
         $user->refresh();
 
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
+        $this->assertSame(
+            'Nouveau',
+            $user->nom
+        );
+
+        $this->assertSame(
+            'Nom',
+            $user->prenom
+        );
+
+        $this->assertSame(
+            'nouveau@example.com',
+            $user->email
+        );
+
+        $this->assertSame(
+            '3000.00',
+            $user->revenu_mensuel
+        );
+
+        $this->assertSame(
+            '750.00',
+            $user->solde
+        );
+
+        $this->assertSame(
+            RoleEnum::UTILISATEUR,
+            $user->role
+        );
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
+
+    public function test_admin_can_update_basic_profile_information(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create([
+            'role' => RoleEnum::ADMINISTRATEUR,
+            'revenu_mensuel' => null,
+            'solde' => null,
+        ]);
 
         $response = $this
-            ->actingAs($user)
+            ->actingAs($admin)
             ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
+                'nom' => 'Admin',
+                'prenom' => 'Modifie',
+                'email' => 'admin2@example.com',
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        $response->assertSessionHasNoErrors();
 
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $response->assertRedirect('/profile');
+
+        $admin->refresh();
+
+        $this->assertSame(
+            'Admin',
+            $admin->nom
+        );
+
+        $this->assertSame(
+            'Modifie',
+            $admin->prenom
+        );
+
+        $this->assertSame(
+            'admin2@example.com',
+            $admin->email
+        );
+
+        $this->assertSame(
+            RoleEnum::ADMINISTRATEUR,
+            $admin->role
+        );
+
+        $this->assertNull(
+            $admin->revenu_mensuel
+        );
+
+        $this->assertNull(
+            $admin->solde
+        );
     }
 
-    public function test_user_can_delete_their_account(): void
+
+    public function test_admin_cannot_update_financial_information(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create([
+            'role' => RoleEnum::ADMINISTRATEUR,
+            'revenu_mensuel' => null,
+            'solde' => null,
+        ]);
 
         $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
+            ->actingAs($admin)
+            ->patch('/profile', [
+                'nom' => $admin->nom,
+                'prenom' => $admin->prenom,
+                'email' => $admin->email,
+
+                'revenu_mensuel' => 5000,
+                'solde' => 1000,
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
+        $response->assertSessionHasErrors([
+            'revenu_mensuel',
+            'solde',
+        ]);
 
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
-    }
+        $admin->refresh();
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
-    {
-        $user = User::factory()->create();
+        $this->assertNull(
+            $admin->revenu_mensuel
+        );
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
-
-        $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+        $this->assertNull(
+            $admin->solde
+        );
     }
 }

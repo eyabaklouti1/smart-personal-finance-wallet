@@ -9,23 +9,65 @@ use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
+        $rules = [
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'prenom' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+
+                Rule::unique('users', 'email')
+                    ->ignore($this->user()->id),
             ],
         ];
+
+        /*
+         * Les informations financières concernent
+         * uniquement les utilisateurs.
+         */
+        if ($this->user()->isUtilisateur()) {
+
+            $rules['revenu_mensuel'] = [
+                'required',
+                'numeric',
+                'min:0',
+            ];
+
+            $rules['solde'] = [
+                'required',
+                'numeric',
+                'min:0',
+            ];
+        } else {
+
+            /*
+             * Empêche un administrateur d'envoyer
+             * manuellement ces champs.
+             */
+            $rules['revenu_mensuel'] = [
+                'prohibited',
+            ];
+
+            $rules['solde'] = [
+                'prohibited',
+            ];
+        }
+
+        return $rules;
     }
 }
