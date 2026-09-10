@@ -2,72 +2,176 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\RoleEnum;
+use App\Mail\CodeReinitialisationMail;
+use App\Mail\PasswordChangedMail;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_reset_password_link_screen_can_be_rendered(): void
+    public function test_user_can_request_reset_code(): void
     {
-        $response = $this->get('/forgot-password');
+        Mail::fake();
 
-        $response->assertStatus(200);
+        $user = User::factory()->create([
+            'email' => 'user@example.com',
+            'role' => RoleEnum::UTILISATEUR,
+        ]);
+
+        $response = $this->post('/forgot-password', [
+            'email' => $user->email,
+        ]);
+
+        $response->assertRedirect(
+            route(
+                'password.code.form',
+                absolute: false
+            )
+        );
+
+        $this->assertDatabaseCount(
+            'token_reinitialisations',
+            1
+        );
+
+        Mail::assertSent(
+            CodeReinitialisationMail::class
+        );
     }
 
-    public function test_reset_password_link_can_be_requested(): void
+    public function test_admin_can_request_reset_code(): void
     {
-        Notification::fake();
+        Mail::fake();
 
-        $user = User::factory()->create();
+        $admin = User::factory()->create([
+            'email' => 'admin@example.com',
+            'role' => RoleEnum::ADMINISTRATEUR,
+            'revenu_mensuel' => null,
+            'solde' => null,
+        ]);
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $this->post('/forgot-password', [
+            'email' => $admin->email,
+        ]);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        $this->assertDatabaseCount(
+            'token_reinitialisations',
+            1
+        );
+
+        Mail::assertSent(
+            CodeReinitialisationMail::class
+        );
     }
 
-    public function test_reset_password_screen_can_be_rendered(): void
+    public function test_wrong_code_is_rejected(): void
     {
-        Notification::fake();
+        Mail::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'email' => 'user@example.com',
+        ]);
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $this->post('/forgot-password', [
+            'email' => $user->email,
+        ]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get('/reset-password/'.$notification->token);
+        $response = $this->post(
+            '/verify-reset-code',
+            [
+                'code' => '111111',
+            ]
+        );
 
-            $response->assertStatus(200);
-
-            return true;
-        });
+        $response->assertSessionHasErrors(
+            'code'
+        );
     }
 
-    public function test_password_can_be_reset_with_valid_token(): void
+    public function test_user_can_reset_password_with_valid_code(): void
     {
-        Notification::fake();
+        Mail::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'email' => 'user@example.com',
+            'password' => Hash::make(
+                'ancien-password'
+            ),
+        ]);
 
-        $this->post('/forgot-password', ['email' => $user->email]);
+        $this->post('/forgot-password', [
+            'email' => $user->email,
+        ]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-            $response = $this->post('/reset-password', [
-                'token' => $notification->token,
-                'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
-            ]);
+        $code = null;
 
-            $response
-                ->assertSessionHasNoErrors()
-                ->assertRedirect(route('login'));
+        Mail::assertSent(
+            CodeReinitialisationMail::class,
+            function ($mail) use (&$code) {
+                $code = $mail->code;
 
-            return true;
-        });
+                return true;
+            }
+        );
+
+        $response = $this->post(
+            '/verify-reset-code',
+            [
+                'code' => $code,
+            ]
+        );
+
+        $response->assertRedirect(
+            route(
+                'password.reset',
+                absolute: false
+            )
+        );
+
+        $response = $this->post(
+            '/reset-password',
+            [
+                'password' => 'nouveau-password',
+                'password_confirmation' => 'nouveau-password',
+            ]
+        );
+
+        $response->assertRedirect(
+            route(
+                'login',
+                absolute: false
+            )
+        );
+
+        $user->refresh();
+
+        $this->assertTrue(
+            Hash::check(
+                'nouveau-password',
+                $user->password
+            )
+        );
+
+        $this->assertFalse(
+            Hash::check(
+                'ancien-password',
+                $user->password
+            )
+        );
+
+        $this->assertDatabaseCount(
+            'token_reinitialisations',
+            0
+        );
+
+        Mail::assertSent(
+            PasswordChangedMail::class
+        );
     }
 }

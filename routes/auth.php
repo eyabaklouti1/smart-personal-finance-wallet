@@ -4,12 +4,12 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
-use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\Auth\PasswordResetCodeController;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
@@ -21,19 +21,41 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    //password reset
+    Route::get(
+    'forgot-password',
+    [PasswordResetCodeController::class, 'createRequestForm']
+    )->name('password.request');
 
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-        ->name('password.request');
-
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+    Route::post(
+        'forgot-password',
+        [PasswordResetCodeController::class, 'sendCode']
+    )
+        ->middleware('throttle:10,1')
         ->name('password.email');
 
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-        ->name('password.reset');
+    Route::get(
+        'verify-reset-code',
+        [PasswordResetCodeController::class, 'createVerifyForm']
+    )->name('password.code.form');
 
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.store');
-});
+    Route::post(
+        'verify-reset-code',
+        [PasswordResetCodeController::class, 'verifyCode']
+    )
+        ->middleware('throttle:10,1')
+        ->name('password.code.verify');
+
+    Route::get(
+        'reset-password',
+        [PasswordResetCodeController::class, 'createResetForm']
+    )->name('password.reset');
+
+    Route::post(
+        'reset-password',
+        [PasswordResetCodeController::class, 'reset']
+    )->name('password.store');
+    });
 
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
