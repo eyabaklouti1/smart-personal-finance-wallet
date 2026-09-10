@@ -12,8 +12,8 @@ use Illuminate\Notifications\Notifiable;
 use App\Enums\RoleEnum;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+//#[Fillable(['name', 'email', 'password'])]
+//#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;

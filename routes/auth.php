@@ -31,7 +31,7 @@ Route::middleware('guest')->group(function () {
         'forgot-password',
         [PasswordResetCodeController::class, 'sendCode']
     )
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:3,15')
         ->name('password.email');
 
     Route::get(
@@ -43,7 +43,7 @@ Route::middleware('guest')->group(function () {
         'verify-reset-code',
         [PasswordResetCodeController::class, 'verifyCode']
     )
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:3,15')
         ->name('password.code.verify');
 
     Route::get(

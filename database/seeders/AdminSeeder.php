@@ -2,35 +2,52 @@
 
 namespace Database\Seeders;
 
-
 use App\Enums\RoleEnum;
 use App\Models\User;
-
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $admin = User::firstOrNew([
-            'email' => 'bakloutie2@gmail.com',
-        ]);
+        $password = config(
+            'admin.password'
+        );
 
-        $admin->nom = 'baklouti';
-        $admin->prenom = 'eya';
+        if (! $password) {
+            throw new RuntimeException(
+                'ADMIN_PASSWORD doit être défini dans le fichier .env.'
+            );
+        }
 
-        $admin->password = Hash::make('Admin123!');
+        User::updateOrCreate(
+            [
+                'email' => config(
+                    'admin.email'
+                ),
+            ],
+            [
+                'nom' => config(
+                    'admin.nom'
+                ),
 
-        $admin->role = RoleEnum::ADMINISTRATEUR;
+                'prenom' => config(
+                    'admin.prenom'
+                ),
 
-        $admin->revenu_mensuel = null;
-        $admin->solde = null;
+                'password' => Hash::make(
+                    $password
+                ),
 
-        $admin->save();
+                'role' =>
+                    RoleEnum::ADMINISTRATEUR,
+
+                'revenu_mensuel' => null,
+
+                'solde' => null,
+            ]
+        );
     }
 }
