@@ -1,4 +1,31 @@
 <x-guest-layout>
+
+    {{-- Titre selon l'accès choisi --}}
+    @if(request('espace') === 'admin')
+
+        <div class="mb-6 text-center">
+            <h2 class="text-2xl font-bold text-gray-900">
+                Espace Administrateur
+            </h2>
+
+            <p class="mt-2 text-sm text-gray-600">
+                Connectez-vous avec votre compte administrateur.
+            </p>
+        </div>
+
+    @else
+
+        <div class="mb-6 text-center">
+            <h2 class="text-2xl font-bold text-gray-900">
+                Connexion
+            </h2>
+
+            <p class="mt-2 text-sm text-gray-600">
+                Connectez-vous à votre compte.
+            </p>
+        </div>
+
+    @endif
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
