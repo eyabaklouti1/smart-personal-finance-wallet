@@ -1,6 +1,11 @@
 <?php
-
+//sprint1
 use App\Http\Controllers\ProfileController;
+//sprint2
+use App\Http\Controllers\CategoriePersonnaliseeController;
+use App\Http\Controllers\Admin\CategorieGlobaleController;
+use App\Http\Controllers\TransactionController;
+
 use Illuminate\Support\Facades\Route;
 
 //Route::get('/', function () {
@@ -25,6 +30,32 @@ Route::middleware([
 
 });
 
+//Catégories personnalisées
+Route::middleware([
+    'auth',
+    'role:utilisateur',
+])->group(function () {
+
+    Route::resource(
+        'categories-personnalisees',
+        CategoriePersonnaliseeController::class
+    )->except(['show']);
+
+});
+
+//Les transactions
+Route::middleware([
+    'auth',
+    'role:utilisateur',
+])->group(function () {
+
+    Route::resource(
+        'transactions',
+        TransactionController::class
+    )->except(['show']); //tu peux aussi supprimer complètement :public function show(...)
+
+});
+
 // Espace Administrateur
 Route::middleware([
     'auth',
@@ -37,6 +68,22 @@ Route::middleware([
 
 });
 
+//Catégories globales
+Route::middleware([
+    'auth',
+    'role:administrateur',
+])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::resource(
+            'categories-globales',
+            CategorieGlobaleController::class
+        )->except(['show']);
+
+    });
+
 //Profil commun Utilisateur / Administrateur
 
 Route::middleware('auth')->group(function () {
@@ -46,3 +93,5 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+

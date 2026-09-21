@@ -25,6 +25,34 @@
                     >
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                     @if (Auth::user()->isUtilisateur())
+
+                        <x-nav-link
+                            :href="route('transactions.index')"
+                            :active="request()->routeIs('transactions.*')"
+                        >
+                            Transactions
+                        </x-nav-link>
+
+                        <x-nav-link
+                            :href="route('categories-personnalisees.index')"
+                            :active="request()->routeIs('categories-personnalisees.*')"
+                        >
+                            Mes catégories
+                        </x-nav-link>
+
+                    @endif
+
+                    @if (Auth::user()->isAdministrateur())
+
+                        <x-nav-link
+                            :href="route('admin.categories-globales.index')"
+                            :active="request()->routeIs('admin.categories-globales.*')"
+                        >
+                            Catégories globales
+                        </x-nav-link>
+
+                    @endif
                 </div>
             </div>
 
@@ -83,6 +111,34 @@
             >
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @if (Auth::user()->isUtilisateur())
+
+                <x-responsive-nav-link
+                    :href="route('transactions.index')"
+                    :active="request()->routeIs('transactions.*')"
+                >
+                    Transactions
+                </x-responsive-nav-link>
+
+                <x-responsive-nav-link
+                    :href="route('categories-personnalisees.index')"
+                    :active="request()->routeIs('categories-personnalisees.*')"
+                >
+                    Mes catégories
+                </x-responsive-nav-link>
+
+            @endif
+
+            @if (Auth::user()->isAdministrateur())
+
+                <x-responsive-nav-link
+                    :href="route('admin.categories-globales.index')"
+                    :active="request()->routeIs('admin.categories-globales.*')"
+                >
+                    Catégories globales
+                </x-responsive-nav-link>
+
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
@@ -106,7 +162,9 @@
                                         this.closest('form').submit();">
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
+
                 </form>
+                
             </div>
         </div>
     </div>

@@ -61,4 +61,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(TokenReinitialisation::class);
     }
+    //Ajouter les relation entre user et transactions , user et categories
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Categorie::class);
+    }
 }
