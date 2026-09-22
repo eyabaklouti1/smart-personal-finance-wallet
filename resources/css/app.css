@@ -1,3 +1,279 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+
+/*
+|--------------------------------------------------------------------------
+| Composants de l'interface
+|--------------------------------------------------------------------------
+*/
+
+@layer components {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Carte Liquid Glass
+    |--------------------------------------------------------------------------
+    */
+
+    .glass-card {
+        background:
+            linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.78),
+                rgba(255, 255, 255, 0.48)
+            );
+
+        backdrop-filter:
+            blur(22px)
+            saturate(160%);
+
+        -webkit-backdrop-filter:
+            blur(22px)
+            saturate(160%);
+
+        border:
+            1px solid
+            rgba(255, 255, 255, 0.78);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 0.95),
+
+            inset 0 -1px 0
+                rgba(255, 255, 255, 0.22),
+
+            0 12px 32px -18px
+                rgba(15, 34, 54, 0.42),
+
+            0 28px 50px -32px
+                rgba(15, 34, 54, 0.45);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bouton principal vert
+    |--------------------------------------------------------------------------
+    */
+
+    .btn-primary {
+        @apply
+            inline-flex
+            items-center
+            justify-center
+            rounded-full
+            px-6
+            py-3
+            text-sm
+            font-semibold
+            text-white
+            transition
+            duration-200
+            focus:outline-none
+            focus:ring-2
+            focus:ring-primary
+            focus:ring-offset-2;
+
+        background:
+            linear-gradient(
+                180deg,
+                #73953a 0%,
+                #4E6A24 60%,
+                #40591d 100%
+            );
+
+        border:
+            1px solid
+            rgba(255, 255, 255, 0.30);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 0.55),
+
+            inset 0 -2px 3px
+                rgba(15, 34, 54, 0.18),
+
+            0 9px 20px -9px
+                rgba(78, 106, 36, 0.95),
+
+            0 18px 30px -18px
+                rgba(78, 106, 36, 0.85);
+    }
+
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+
+        filter: brightness(1.04);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 0.65),
+
+            0 12px 26px -10px
+                rgba(78, 106, 36, 0.95),
+
+            0 22px 36px -20px
+                rgba(78, 106, 36, 0.85);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bouton Liquid Glass sur fond clair
+    |--------------------------------------------------------------------------
+    */
+
+    .btn-glass {
+        @apply
+            inline-flex
+            items-center
+            justify-center
+            rounded-full
+            px-6
+            py-3
+            text-sm
+            font-semibold
+            text-ink
+            transition
+            duration-200
+            focus:outline-none
+            focus:ring-2
+            focus:ring-primary
+            focus:ring-offset-2;
+
+        background:
+            linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.82),
+                rgba(255, 255, 255, 0.48)
+            );
+
+        backdrop-filter:
+            blur(18px)
+            saturate(155%);
+
+        -webkit-backdrop-filter:
+            blur(18px)
+            saturate(155%);
+
+        border:
+            1px solid
+            rgba(255, 255, 255, 0.92);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 1),
+
+            inset 0 -1px 0
+                rgba(255, 255, 255, 0.28),
+
+            0 10px 24px -14px
+                rgba(15, 34, 54, 0.50);
+    }
+
+
+    .btn-glass:hover {
+        transform: translateY(-1px);
+
+        background:
+            rgba(255, 255, 255, 0.92);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Bouton Liquid Glass blanc sur fond bleu nuit
+    |--------------------------------------------------------------------------
+    */
+
+    .btn-glass-dark {
+        @apply
+            inline-flex
+            items-center
+            justify-center
+            rounded-full
+            px-6
+            py-3
+            text-sm
+            font-semibold
+            text-white
+            transition
+            duration-200
+            focus:outline-none
+            focus:ring-2
+            focus:ring-white
+            focus:ring-offset-2
+            focus:ring-offset-ink;
+
+        background:
+            linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.18),
+                rgba(255, 255, 255, 0.06)
+            );
+
+        backdrop-filter:
+            blur(18px)
+            saturate(170%);
+
+        -webkit-backdrop-filter:
+            blur(18px)
+            saturate(170%);
+
+        border:
+            1px solid
+            rgba(255, 255, 255, 0.72);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 0.42),
+
+            inset 0 -1px 0
+                rgba(255, 255, 255, 0.08),
+
+            0 12px 28px -15px
+                rgba(0, 0, 0, 0.78);
+    }
+
+
+    .btn-glass-dark:hover {
+        transform: translateY(-1px);
+
+        background:
+            rgba(255, 255, 255, 0.22);
+
+        box-shadow:
+            inset 0 1px 0
+                rgba(255, 255, 255, 0.55),
+
+            0 15px 30px -14px
+                rgba(0, 0, 0, 0.82);
+    }
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| Fallback navigateurs sans backdrop-filter
+|--------------------------------------------------------------------------
+*/
+
+@supports not (
+    (backdrop-filter: blur(1px))
+    or
+    (-webkit-backdrop-filter: blur(1px))
+) {
+
+    .glass-card,
+    .btn-glass {
+        background: rgba(255, 255, 255, 0.95);
+    }
+
+    .btn-glass-dark {
+        background: rgba(255, 255, 255, 0.15);
+    }
+}

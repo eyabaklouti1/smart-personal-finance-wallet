@@ -5,16 +5,23 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CategoriePersonnaliseeController;
 use App\Http\Controllers\Admin\CategorieGlobaleController;
 use App\Http\Controllers\TransactionController;
+//frontend
+use App\Http\Controllers\HomeController;
 
 use Illuminate\Support\Facades\Route;
 
+/*  HOME */
 //Route::get('/', function () {
 //    return view('welcome');
 //});
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+//Route::get('/', function () {
+//    return view('home');
+//})->name('home');
+
+
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home');
 
 
 //Espace Utilisateur

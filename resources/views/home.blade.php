@@ -1,1024 +1,1972 @@
-<!DOCTYPE html>
-<html lang="fr">
+@extends('layouts.home')
 
-<head>
-    <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
+@section('content')
+
+<div
+    class="
+        relative
+        min-h-screen
+        overflow-hidden
+    "
+>
+
+    {{-- ========================================================= --}}
+    {{-- FOND DÉCORATIF GLOBAL --}}
+    {{-- ========================================================= --}}
+
+    <div
+        class="
+            pointer-events-none
+            fixed
+            inset-0
+            -z-10
+            overflow-hidden
+            bg-paper
+        "
     >
 
-    <title>Smart Personal Finance Wallet</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f7f9fc;
-            color: #1f2937;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        /* =========================
-           NAVBAR
-        ========================= */
-
-        .navbar {
-            background: white;
-            border-bottom: 1px solid #e5e7eb;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-container {
-            max-width: 1200px;
-            margin: auto;
-            min-height: 72px;
-
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-
-            padding: 0 30px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-
-            font-size: 21px;
-            font-weight: 700;
-            color: #2563eb;
-        }
-
-        .logo-icon {
-            width: 42px;
-            height: 42px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            background: #2563eb;
-            color: white;
-
-            border-radius: 12px;
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .nav-user {
-            font-size: 14px;
-            color: #6b7280;
-            margin-right: 8px;
-        }
-
-        /* =========================
-           BUTTONS
-        ========================= */
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-
-            padding: 11px 20px;
-
-            border-radius: 9px;
-            border: none;
-
-            font-size: 14px;
-            font-weight: 600;
-
-            cursor: pointer;
-
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary {
-            background: #2563eb;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #1d4ed8;
-            transform: translateY(-1px);
-        }
-
-        .btn-outline {
-            background: white;
-            color: #2563eb;
-
-            border: 1px solid #2563eb;
-        }
-
-        .btn-outline:hover {
-            background: #eff6ff;
-        }
-
-        .btn-admin {
-            background: #111827;
-            color: white;
-        }
-
-        .btn-admin:hover {
-            background: #374151;
-        }
-
-        .btn-danger {
-            background: transparent;
-            color: #dc2626;
-            border: 1px solid #fecaca;
-        }
-
-        .btn-danger:hover {
-            background: #fef2f2;
-        }
-
-        /* =========================
-           HERO
-        ========================= */
-
-        .hero {
-            min-height: 610px;
-
-            display: flex;
-            align-items: center;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #ffffff 0%,
-                    #eff6ff 55%,
-                    #dbeafe 100%
-                );
-
-            overflow: hidden;
-        }
-
-        .hero-container {
-            max-width: 1200px;
-            width: 100%;
-
-            margin: auto;
-            padding: 80px 30px;
-
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            align-items: center;
-            gap: 70px;
-        }
-
-        .hero-badge {
-            display: inline-block;
-
-            padding: 8px 14px;
-
-            background: #dbeafe;
-            color: #1d4ed8;
-
-            border-radius: 30px;
-
-            font-size: 13px;
-            font-weight: 700;
-
-            margin-bottom: 20px;
-        }
-
-        .hero h1 {
-            font-size: 52px;
-            line-height: 1.12;
-            color: #111827;
-
-            margin-bottom: 24px;
-        }
-
-        .hero h1 span {
-            color: #2563eb;
-        }
-
-        .hero-description {
-            max-width: 620px;
-
-            font-size: 18px;
-            line-height: 1.7;
-
-            color: #6b7280;
-        }
-
-        .hero-buttons {
-            margin-top: 35px;
-
-            display: flex;
-            align-items: center;
-            gap: 15px;
-
-            flex-wrap: wrap;
-        }
-
-        .hero-buttons .btn {
-            padding: 14px 26px;
-            font-size: 15px;
-        }
-
-        /* =========================
-           FAKE DASHBOARD CARD
-        ========================= */
-
-        .finance-preview {
-            background: white;
-
-            border-radius: 24px;
-
-            padding: 28px;
-
-            box-shadow:
-                0 25px 60px rgba(37, 99, 235, 0.14);
-
-            border: 1px solid #e5e7eb;
-        }
-
-        .preview-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-
-            margin-bottom: 25px;
-        }
-
-        .preview-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .preview-month {
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        .balance-card {
-            background:
-                linear-gradient(
-                    135deg,
-                    #2563eb,
-                    #1d4ed8
-                );
-
-            color: white;
-
-            padding: 24px;
-
-            border-radius: 18px;
-
-            margin-bottom: 18px;
-        }
-
-        .balance-label {
-            font-size: 13px;
-            opacity: 0.85;
-        }
-
-        .balance-value {
-            font-size: 32px;
-            font-weight: bold;
-
-            margin-top: 8px;
-        }
-
-        .preview-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
-        }
-
-        .mini-card {
-            padding: 18px;
-
-            border-radius: 15px;
-
-            background: #f8fafc;
-            border: 1px solid #e5e7eb;
-        }
-
-        .mini-label {
-            font-size: 12px;
-            color: #6b7280;
-
-            margin-bottom: 7px;
-        }
-
-        .mini-value {
-            font-size: 21px;
-            font-weight: bold;
-            color: #111827;
-        }
-
-        .income {
-            color: #16a34a;
-        }
-
-        .expense {
-            color: #dc2626;
-        }
-
-        /* =========================
-           FEATURES
-        ========================= */
-
-        .features {
-            background: white;
-            padding: 90px 30px;
-        }
-
-        .section-container {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        .section-header {
-            text-align: center;
-            max-width: 700px;
-            margin: 0 auto 55px;
-        }
-
-        .section-header h2 {
-            font-size: 36px;
-            color: #111827;
-
-            margin-bottom: 15px;
-        }
-
-        .section-header p {
-            color: #6b7280;
-
-            font-size: 17px;
-            line-height: 1.6;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-
-            gap: 25px;
-        }
-
-        .feature-card {
-            padding: 30px;
-
-            background: #ffffff;
-
-            border: 1px solid #e5e7eb;
-            border-radius: 18px;
-
-            transition: all 0.25s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-
-            border-color: #bfdbfe;
-
-            box-shadow:
-                0 15px 35px rgba(37, 99, 235, 0.08);
-        }
-
-        .feature-icon {
-            width: 52px;
-            height: 52px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            background: #eff6ff;
-            color: #2563eb;
-
-            border-radius: 14px;
-
-            font-size: 24px;
-
-            margin-bottom: 22px;
-        }
-
-        .feature-card h3 {
-            font-size: 19px;
-
-            margin-bottom: 12px;
-
-            color: #111827;
-        }
-
-        .feature-card p {
-            color: #6b7280;
-            line-height: 1.6;
-
-            font-size: 14px;
-        }
-
-        /* =========================
-           CTA
-        ========================= */
-
-        .cta {
-            padding: 80px 30px;
-        }
-
-        .cta-box {
-            max-width: 1100px;
-
-            margin: auto;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #1d4ed8,
-                    #2563eb
-                );
-
-            color: white;
-
-            border-radius: 25px;
-
-            padding: 55px 40px;
-
-            text-align: center;
-        }
-
-        .cta-box h2 {
-            font-size: 34px;
-            margin-bottom: 15px;
-        }
-
-        .cta-box p {
-            color: #dbeafe;
-
-            font-size: 16px;
-            margin-bottom: 30px;
-        }
-
-        .cta-box .btn {
-            background: white;
-            color: #2563eb;
-
-            padding: 14px 28px;
-        }
-
-        .cta-box .btn:hover {
-            background: #f8fafc;
-        }
-
-        /* =========================
-           FOOTER
-        ========================= */
-
-        footer {
-            background: #111827;
-            color: #9ca3af;
-
-            text-align: center;
-
-            padding: 25px;
-        }
-
-        footer strong {
-            color: white;
-        }
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
-        @media (max-width: 900px) {
-
-            .hero-container {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 42px;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .finance-preview {
-                max-width: 600px;
-            }
-        }
-
-        @media (max-width: 650px) {
-
-            .navbar-container {
-                flex-direction: column;
-                align-items: flex-start;
-
-                padding-top: 15px;
-                padding-bottom: 15px;
-
-                gap: 15px;
-            }
-
-            .nav-actions {
-                flex-wrap: wrap;
-            }
-
-            .hero-container {
-                padding-top: 55px;
-                padding-bottom: 55px;
-            }
-
-            .hero h1 {
-                font-size: 35px;
-            }
-
-            .hero-description {
-                font-size: 16px;
-            }
-
-            .preview-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-
-<body>
-
-    {{-- =========================
-         NAVIGATION
-    ========================== --}}
-
-    <nav class="navbar">
-
-        <div class="navbar-container">
-
+        <div
+            class="
+                absolute
+                -left-32
+                -top-32
+                h-[420px]
+                w-[420px]
+                rounded-full
+                bg-ink-soft/20
+                blur-[110px]
+            "
+        ></div>
+
+        <div
+            class="
+                absolute
+                -right-32
+                top-20
+                h-[400px]
+                w-[400px]
+                rounded-full
+                bg-violet/20
+                blur-[120px]
+            "
+        ></div>
+
+        <div
+            class="
+                absolute
+                bottom-0
+                left-1/4
+                h-[420px]
+                w-[420px]
+                rounded-full
+                bg-primary/20
+                blur-[120px]
+            "
+        ></div>
+
+    </div>
+
+
+
+    {{-- ========================================================= --}}
+    {{-- NAVBAR --}}
+    {{-- ========================================================= --}}
+
+    <header
+        x-data="{ open: false }"
+        class="
+            sticky
+            top-0
+            z-50
+            border-b
+            border-white/60
+            bg-paper/80
+            backdrop-blur-2xl
+        "
+    >
+
+        <div
+            class="
+                mx-auto
+                flex
+                min-h-[76px]
+                max-w-7xl
+                items-center
+                justify-between
+                gap-4
+                px-5
+                sm:px-6
+                lg:px-8
+            "
+        >
+
+            {{-- Logo --}}
             <a
                 href="{{ route('home') }}"
-                class="logo"
+                class="
+                    flex
+                    items-center
+                    gap-3
+                "
             >
-                <div class="logo-icon">
-                    $
+
+                <img
+                    src="{{ asset('images/wallet-logo.png') }}"
+                    alt="Logo Portefeuille"
+                    class="
+                        h-11
+                        w-11
+                        rounded-xl
+                        object-cover
+                        shadow-sm
+                    "
+                >
+
+                <div>
+
+                    <p
+                        class="
+                            text-sm
+                            font-semibold
+                            text-ink
+                        "
+                    >
+                        Portefeuille
+                    </p>
+
+                    <p
+                        class="
+                            text-xs
+                            text-muted
+                        "
+                    >
+                        Finance personnelle
+                    </p>
+
                 </div>
 
-                <span>
-                    Smart Finance
-                </span>
             </a>
 
 
-            <div class="nav-actions">
+            {{-- Navigation desktop --}}
+            <nav
+                class="
+                    hidden
+                    items-center
+                    gap-8
+                    text-sm
+                    text-muted
+                    md:flex
+                "
+            >
+
+                <a
+                    href="#fonctionnalites"
+                    class="
+                        transition
+                        hover:text-ink
+                    "
+                >
+                    Fonctionnalités
+                </a>
+
+                <a
+                    href="#fonctionnement"
+                    class="
+                        transition
+                        hover:text-ink
+                    "
+                >
+                    Comment ça marche
+                </a>
+
+                <a
+                    href="#assistant"
+                    class="
+                        transition
+                        hover:text-ink
+                    "
+                >
+                    Assistant
+                </a>
+
+            </nav>
+
+
+            {{-- Actions desktop --}}
+            <div
+                class="
+                    hidden
+                    items-center
+                    gap-3
+                    md:flex
+                "
+            >
 
                 @guest
 
                     <a
                         href="{{ route('login') }}"
-                        class="btn btn-outline"
+                        class="btn-glass"
                     >
                         Connexion
                     </a>
 
-
                     <a
                         href="{{ route('register') }}"
-                        class="btn btn-primary"
+                        class="btn-primary"
                     >
-                        S'inscrire
+                        Créer un compte
                     </a>
 
+                @else
 
-                    <a
-                        href="{{ route('login', ['espace' => 'admin']) }}"
-                        class="btn btn-admin"
-                    >
-                        Espace Admin
-                    </a>
-
-                @endguest
-
-
-                @auth
-
-                    <span class="nav-user">
-                        Bonjour,
-                        {{ Auth::user()->prenom }}
-                        {{ Auth::user()->nom }}
-                    </span>
-
-
-                    @if(Auth::user()->isAdministrateur())
+                    @if (Auth::user()->isUtilisateur())
 
                         <a
-                            href="{{ route('admin.dashboard') }}"
-                            class="btn btn-primary"
+                            href="{{ route('transactions.index') }}"
+                            class="btn-glass"
                         >
-                            Tableau de bord
+                            Mes transactions
+                        </a>
+
+                        <a
+                            href="{{ route('dashboard') }}"
+                            class="btn-primary"
+                        >
+                            Mon espace
                         </a>
 
                     @else
 
                         <a
-                            href="{{ route('dashboard') }}"
-                            class="btn btn-primary"
+                            href="{{ route('admin.dashboard') }}"
+                            class="btn-primary"
                         >
-                            Tableau de bord
+                            Administration
                         </a>
 
                     @endif
 
-
-                    <form
-                        method="POST"
-                        action="{{ route('logout') }}"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="btn btn-danger"
-                        >
-                            Déconnexion
-                        </button>
-
-                    </form>
-
-                @endauth
+                @endguest
 
             </div>
 
+
+            {{-- Bouton mobile --}}
+            <button
+                type="button"
+                @click="open = !open"
+                class="
+                    flex
+                    h-11
+                    w-11
+                    items-center
+                    justify-center
+                    rounded-full
+                    border
+                    border-white/70
+                    bg-white/60
+                    text-ink
+                    shadow-sm
+                    backdrop-blur-xl
+                    md:hidden
+                "
+            >
+
+                <svg
+                    class="h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
+
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 6h16M4 12h16M4 18h16"
+                    />
+
+                </svg>
+
+            </button>
+
         </div>
 
-    </nav>
 
+        {{-- Navigation mobile --}}
+        <div
+            x-show="open"
+            x-transition
+            class="
+                border-t
+                border-white/60
+                bg-white/80
+                px-5
+                py-5
+                backdrop-blur-2xl
+                md:hidden
+            "
+        >
 
-    {{-- =========================
-         HERO
-    ========================== --}}
+            <div
+                class="
+                    flex
+                    flex-col
+                    gap-4
+                "
+            >
 
-    <section class="hero">
+                <a href="#fonctionnalites">
+                    Fonctionnalités
+                </a>
 
-        <div class="hero-container">
+                <a href="#fonctionnement">
+                    Comment ça marche
+                </a>
 
-            {{-- Texte --}}
-            <div>
-
-                <span class="hero-badge">
-                    Gestion financière intelligente
-                </span>
-
-
-                <h1>
-                    Prenez le contrôle de
-                    <span>vos finances.</span>
-                </h1>
-
-
-                <p class="hero-description">
-                    Smart Personal Finance Wallet vous aide à
-                    suivre vos revenus et vos dépenses,
-                    organiser vos transactions,
-                    gérer vos objectifs d'épargne
-                    et mieux comprendre votre situation financière.
-                </p>
+                <a href="#assistant">
+                    Assistant
+                </a>
 
 
                 @guest
 
-                    <div class="hero-buttons">
+                    <a
+                        href="{{ route('login') }}"
+                        class="btn-glass"
+                    >
+                        Connexion
+                    </a>
+
+                    <a
+                        href="{{ route('register') }}"
+                        class="btn-primary"
+                    >
+                        Créer un compte
+                    </a>
+
+                @else
+
+                    @if (Auth::user()->isUtilisateur())
 
                         <a
-                            href="{{ route('register') }}"
-                            class="btn btn-primary"
+                            href="{{ route('transactions.index') }}"
+                            class="btn-glass"
                         >
-                            Commencer gratuitement
+                            Mes transactions
                         </a>
-
 
                         <a
-                            href="{{ route('login') }}"
-                            class="btn btn-outline"
+                            href="{{ route('dashboard') }}"
+                            class="btn-primary"
                         >
-                            J'ai déjà un compte
+                            Mon espace
                         </a>
 
-                    </div>
+                    @else
+
+                        <a
+                            href="{{ route('admin.dashboard') }}"
+                            class="btn-primary"
+                        >
+                            Administration
+                        </a>
+
+                    @endif
 
                 @endguest
 
+            </div>
 
-                @auth
+        </div>
 
-                    <div class="hero-buttons">
+    </header>
 
-                        @if(Auth::user()->isAdministrateur())
+
+
+    {{-- ========================================================= --}}
+    {{-- HERO BLEU NUIT --}}
+    {{-- ========================================================= --}}
+
+    <main>
+
+        <section
+            class="
+                relative
+                overflow-hidden
+                bg-ink
+                text-white
+            "
+        >
+
+            {{-- Décoration discrète du Hero --}}
+            <div
+                class="
+                    pointer-events-none
+                    absolute
+                    -left-40
+                    -top-40
+                    h-[500px]
+                    w-[500px]
+                    rounded-full
+                    bg-ink-soft/50
+                    blur-[130px]
+                "
+            ></div>
+
+            <div
+                class="
+                    pointer-events-none
+                    absolute
+                    -right-32
+                    bottom-0
+                    h-[430px]
+                    w-[430px]
+                    rounded-full
+                    bg-primary/20
+                    blur-[130px]
+                "
+            ></div>
+
+
+            <div
+                class="
+                    relative
+                    mx-auto
+                    grid
+                    max-w-7xl
+                    items-center
+                    gap-14
+                    px-5
+                    py-20
+                    sm:px-6
+                    lg:grid-cols-2
+                    lg:px-8
+                    lg:py-28
+                "
+            >
+
+
+                {{-- =============================== --}}
+                {{-- PARTIE GAUCHE --}}
+                {{-- =============================== --}}
+
+                <div>
+
+                    <span
+                        class="
+                            inline-flex
+                            items-center
+                            rounded-full
+                            bg-primary-soft
+                            px-4
+                            py-2
+                            text-sm
+                            font-medium
+                            text-primary
+                        "
+                    >
+                        Finance personnelle, simplement
+                    </span>
+
+
+                    <h1
+                        class="
+                            mt-7
+                            max-w-xl
+                            font-display
+                            text-5xl
+                            leading-[1.02]
+                            text-white
+                            sm:text-6xl
+                            lg:text-7xl
+                        "
+                    >
+                        Chaque dinar
+                        <br>
+                        a une destination.
+                    </h1>
+
+
+                    <p
+                        class="
+                            mt-6
+                            max-w-xl
+                            text-lg
+                            leading-8
+                            text-[#B9D2D6]
+                        "
+                    >
+                        Enregistre tes revenus et tes dépenses,
+                        organise-les avec tes catégories et garde
+                        une vision claire de ton argent.
+                    </p>
+
+
+                    <div
+                        class="
+                            mt-8
+                            flex
+                            flex-wrap
+                            gap-3
+                        "
+                    >
+
+                        @guest
 
                             <a
-                                href="{{ route('admin.dashboard') }}"
-                                class="btn btn-primary"
+                                href="{{ route('register') }}"
+                                class="btn-primary"
                             >
-                                Accéder au dashboard
+                                Créer mon compte
+                            </a>
+
+                            <a
+                                href="{{ route('login') }}"
+                                class="btn-glass-dark"
+                            >
+                                J'ai déjà un compte
                             </a>
 
                         @else
 
-                            <a
-                                href="{{ route('dashboard') }}"
-                                class="btn btn-primary"
+                            @if (Auth::user()->isUtilisateur())
+
+                                <a
+                                    href="{{ route('transactions.create') }}"
+                                    class="btn-primary"
+                                >
+                                    Ajouter une transaction
+                                </a>
+
+                                <a
+                                    href="{{ route('transactions.index') }}"
+                                    class="btn-glass-dark"
+                                >
+                                    Voir mes transactions
+                                </a>
+
+                            @else
+
+                                <a
+                                    href="{{ route('admin.dashboard') }}"
+                                    class="btn-primary"
+                                >
+                                    Accéder à l'administration
+                                </a>
+
+                            @endif
+
+                        @endguest
+
+                    </div>
+
+                </div>
+
+
+
+                {{-- =============================== --}}
+                {{-- PARTIE DROITE DYNAMIQUE --}}
+                {{-- =============================== --}}
+
+                <div>
+
+
+                    {{-- ================================================= --}}
+                    {{-- VISITEUR --}}
+                    {{-- ================================================= --}}
+
+                    @guest
+
+                        <div
+                            class="
+                                glass-card
+                                rounded-[30px]
+                                p-6
+                                text-text
+                                sm:p-8
+                            "
+                        >
+
+                            <div
+                                class="
+                                    mx-auto
+                                    mb-7
+                                    max-w-[220px]
+                                    overflow-hidden
+                                    rounded-[28px]
+                                    shadow-2xl
+                                "
                             >
-                                Accéder à mon espace
-                            </a>
+
+                                <img
+                                    src="{{ asset('images/wallet-logo.png') }}"
+                                    alt="Portefeuille financier"
+                                    class="
+                                        block
+                                        h-auto
+                                        w-full
+                                        object-cover
+                                    "
+                                >
+
+                            </div>
+
+
+                            <p
+                                class="
+                                    text-sm
+                                    font-semibold
+                                    text-primary
+                                "
+                            >
+                                Commence simplement
+                            </p>
+
+
+                            <h2
+                                class="
+                                    mt-2
+                                    font-display
+                                    text-3xl
+                                    text-ink
+                                "
+                            >
+                                Une vue claire de ton argent.
+                            </h2>
+
+
+                            <div
+                                class="
+                                    mt-7
+                                    space-y-5
+                                "
+                            >
+
+
+                                {{-- Étape 1 --}}
+                                <div
+                                    class="
+                                        flex
+                                        items-start
+                                        gap-4
+                                    "
+                                >
+
+                                    <span
+                                        class="
+                                            font-display
+                                            text-2xl
+                                            text-primary
+                                        "
+                                    >
+                                        01
+                                    </span>
+
+                                    <div>
+
+                                        <p
+                                            class="
+                                                font-semibold
+                                                text-ink
+                                            "
+                                        >
+                                            Crée ton compte
+                                        </p>
+
+                                        <p
+                                            class="
+                                                mt-1
+                                                text-sm
+                                                text-muted
+                                            "
+                                        >
+                                            Quelques informations suffisent
+                                            pour commencer.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                {{-- Étape 2 --}}
+                                <div
+                                    class="
+                                        flex
+                                        items-start
+                                        gap-4
+                                    "
+                                >
+
+                                    <span
+                                        class="
+                                            font-display
+                                            text-2xl
+                                            text-primary
+                                        "
+                                    >
+                                        02
+                                    </span>
+
+                                    <div>
+
+                                        <p
+                                            class="
+                                                font-semibold
+                                                text-ink
+                                            "
+                                        >
+                                            Ajoute tes opérations
+                                        </p>
+
+                                        <p
+                                            class="
+                                                mt-1
+                                                text-sm
+                                                text-muted
+                                            "
+                                        >
+                                            Revenus et dépenses restent
+                                            organisés par catégorie.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                {{-- Étape 3 --}}
+                                <div
+                                    class="
+                                        flex
+                                        items-start
+                                        gap-4
+                                    "
+                                >
+
+                                    <span
+                                        class="
+                                            font-display
+                                            text-2xl
+                                            text-primary
+                                        "
+                                    >
+                                        03
+                                    </span>
+
+                                    <div>
+
+                                        <p
+                                            class="
+                                                font-semibold
+                                                text-ink
+                                            "
+                                        >
+                                            Garde le contrôle
+                                        </p>
+
+                                        <p
+                                            class="
+                                                mt-1
+                                                text-sm
+                                                text-muted
+                                            "
+                                        >
+                                            Retrouve rapidement ton solde,
+                                            tes revenus et tes dépenses.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+
+                    {{-- ================================================= --}}
+                    {{-- UTILISATEUR CONNECTÉ --}}
+                    {{-- ================================================= --}}
+
+                    @else
+
+                        @if (
+                            Auth::user()->isUtilisateur()
+                            && $overview
+                        )
+
+                            <div
+                                class="
+                                    rounded-[30px]
+                                    border
+                                    border-white/15
+                                    bg-gradient-to-br
+                                    from-[#16345d]
+                                    to-ink-soft
+                                    p-6
+                                    text-white
+                                    shadow-2xl
+                                    sm:p-8
+                                "
+                            >
+
+                                <div
+                                    class="
+                                        flex
+                                        items-center
+                                        justify-between
+                                        gap-4
+                                    "
+                                >
+
+                                    <p
+                                        class="
+                                            text-sm
+                                            text-[#B9D2D6]
+                                        "
+                                    >
+                                        Vue d'ensemble
+                                    </p>
+
+                                    <p
+                                        class="
+                                            text-sm
+                                            text-[#8FB3B8]
+                                        "
+                                    >
+                                        {{ $overview['mois'] }}
+                                    </p>
+
+                                </div>
+
+
+                                <div class="mt-8">
+
+                                    <p
+                                        class="
+                                            text-sm
+                                            text-[#8FB3B8]
+                                        "
+                                    >
+                                        Solde disponible
+                                    </p>
+
+                                    <p
+                                        class="
+                                            mt-2
+                                            font-display
+                                            text-5xl
+                                            leading-none
+                                            text-white
+                                        "
+                                    >
+                                        {{ number_format(
+                                            $overview['solde'],
+                                            2,
+                                            ',',
+                                            ' '
+                                        ) }}
+
+                                        <span
+                                            class="
+                                                text-xl
+                                                text-[#8FB3B8]
+                                            "
+                                        >
+                                            DT
+                                        </span>
+                                    </p>
+
+                                </div>
+
+
+                                <div
+                                    class="
+                                        mt-8
+                                        grid
+                                        gap-4
+                                        sm:grid-cols-2
+                                    "
+                                >
+
+
+                                    {{-- Revenus --}}
+                                    <div
+                                        class="
+                                            rounded-2xl
+                                            border
+                                            border-white/60
+                                            bg-white/90
+                                            p-5
+                                            text-text
+                                            shadow-sm
+                                            backdrop-blur-xl
+                                        "
+                                    >
+
+                                        <p
+                                            class="
+                                                text-sm
+                                                text-muted
+                                            "
+                                        >
+                                            Revenus du mois
+                                        </p>
+
+                                        <p
+                                            class="
+                                                mt-2
+                                                font-display
+                                                text-3xl
+                                                text-primary
+                                            "
+                                        >
+                                            +
+                                            {{ number_format(
+                                                $overview['revenus'],
+                                                2,
+                                                ',',
+                                                ' '
+                                            ) }}
+
+                                            <span class="text-base">
+                                                DT
+                                            </span>
+
+                                        </p>
+
+                                    </div>
+
+
+                                    {{-- Dépenses --}}
+                                    <div
+                                        class="
+                                            rounded-2xl
+                                            border
+                                            border-white/60
+                                            bg-white/90
+                                            p-5
+                                            text-text
+                                            shadow-sm
+                                            backdrop-blur-xl
+                                        "
+                                    >
+
+                                        <p
+                                            class="
+                                                text-sm
+                                                text-muted
+                                            "
+                                        >
+                                            Dépenses du mois
+                                        </p>
+
+                                        <p
+                                            class="
+                                                mt-2
+                                                font-display
+                                                text-3xl
+                                                text-danger
+                                            "
+                                        >
+                                            -
+                                            {{ number_format(
+                                                $overview['depenses'],
+                                                2,
+                                                ',',
+                                                ' '
+                                            ) }}
+
+                                            <span class="text-base">
+                                                DT
+                                            </span>
+
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div
+                                    class="
+                                        mt-6
+                                        flex
+                                        justify-end
+                                    "
+                                >
+
+                                    <a
+                                        href="{{ route('transactions.index') }}"
+                                        class="
+                                            text-sm
+                                            font-medium
+                                            text-[#DCEAEC]
+                                            transition
+                                            hover:text-white
+                                        "
+                                    >
+                                        Voir mes transactions →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+
+
+                        {{-- ================================================= --}}
+                        {{-- ADMIN --}}
+                        {{-- ================================================= --}}
+
+                        @else
+
+                            <div
+                                class="
+                                    glass-card
+                                    rounded-[30px]
+                                    p-8
+                                    text-text
+                                "
+                            >
+
+                                <span
+                                    class="
+                                        inline-flex
+                                        rounded-full
+                                        bg-violet-soft
+                                        px-4
+                                        py-2
+                                        text-sm
+                                        font-medium
+                                        text-violet
+                                    "
+                                >
+                                    Administration
+                                </span>
+
+
+                                <h2
+                                    class="
+                                        mt-5
+                                        font-display
+                                        text-4xl
+                                        text-ink
+                                    "
+                                >
+                                    Gérez la plateforme.
+                                </h2>
+
+
+                                <p
+                                    class="
+                                        mt-4
+                                        leading-7
+                                        text-muted
+                                    "
+                                >
+                                    Accédez à l'espace administrateur
+                                    pour gérer les catégories globales
+                                    et les fonctionnalités
+                                    d'administration.
+                                </p>
+
+
+                                <a
+                                    href="{{ route('admin.dashboard') }}"
+                                    class="
+                                        btn-primary
+                                        mt-7
+                                    "
+                                >
+                                    Accéder à l'administration
+                                </a>
+
+                            </div>
 
                         @endif
 
-                    </div>
-
-                @endauth
-
-            </div>
-
-
-            {{-- Aperçu Dashboard --}}
-            <div class="finance-preview">
-
-                <div class="preview-header">
-
-                    <span class="preview-title">
-                        Vue d'ensemble
-                    </span>
-
-                    <span class="preview-month">
-                        Ce mois
-                    </span>
+                    @endguest
 
                 </div>
-
-
-                <div class="balance-card">
-
-                    <div class="balance-label">
-                        Solde disponible
-                    </div>
-
-                    <div class="balance-value">
-                        2 450,00 €
-                    </div>
-
-                </div>
-
-
-                <div class="preview-grid">
-
-                    <div class="mini-card">
-
-                        <div class="mini-label">
-                            Revenus
-                        </div>
-
-                        <div class="mini-value income">
-                            + 3 200 €
-                        </div>
-
-                    </div>
-
-
-                    <div class="mini-card">
-
-                        <div class="mini-label">
-                            Dépenses
-                        </div>
-
-                        <div class="mini-value expense">
-                            - 750 €
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    {{-- =========================
-         FEATURES
-    ========================== --}}
-
-    <section class="features">
-
-        <div class="section-container">
-
-            <div class="section-header">
-
-                <h2>
-                    Tout ce qu'il faut pour gérer vos finances
-                </h2>
-
-                <p>
-                    Une plateforme simple pour centraliser
-                    et suivre votre situation financière.
-                </p>
-
-            </div>
-
-
-            <div class="features-grid">
-
-                {{-- Transactions --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        ↕
-                    </div>
-
-                    <h3>
-                        Transactions
-                    </h3>
-
-                    <p>
-                        Enregistrez vos revenus et vos dépenses
-                        et consultez facilement l'historique
-                        de vos opérations financières.
-                    </p>
-
-                </div>
-
-
-                {{-- Catégories --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        #
-                    </div>
-
-                    <h3>
-                        Catégories
-                    </h3>
-
-                    <p>
-                        Organisez vos transactions grâce aux
-                        catégories afin de mieux comprendre
-                        où va votre argent.
-                    </p>
-
-                </div>
-
-
-                {{-- Épargne --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        ◎
-                    </div>
-
-                    <h3>
-                        Objectifs d'épargne
-                    </h3>
-
-                    <p>
-                        Définissez un montant cible,
-                        suivez votre progression et atteignez
-                        progressivement vos objectifs financiers.
-                    </p>
-
-                </div>
-
-
-                {{-- Dashboard --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        ▦
-                    </div>
-
-                    <h3>
-                        Tableau de bord
-                    </h3>
-
-                    <p>
-                        Retrouvez une vue synthétique
-                        de votre situation financière
-                        depuis votre espace personnel.
-                    </p>
-
-                </div>
-
-
-                {{-- Alertes --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        !
-                    </div>
-
-                    <h3>
-                        Alertes intelligentes
-                    </h3>
-
-                    <p>
-                        Soyez informé lorsque votre situation
-                        financière nécessite votre attention.
-                    </p>
-
-                </div>
-
-
-                {{-- IA --}}
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        ✦
-                    </div>
-
-                    <h3>
-                        Assistant financier intelligent
-                    </h3>
-
-                    <p>
-                        Profitez à terme de recommandations
-                        personnalisées pour améliorer
-                        votre gestion financière.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    {{-- =========================
-         CTA
-    ========================== --}}
-
-    @guest
-
-        <section class="cta">
-
-            <div class="cta-box">
-
-                <h2>
-                    Commencez à mieux gérer votre argent
-                </h2>
-
-                <p>
-                    Créez votre compte et centralisez
-                    simplement vos finances personnelles.
-                </p>
-
-                <a
-                    href="{{ route('register') }}"
-                    class="btn"
-                >
-                    Créer mon compte
-                </a>
 
             </div>
 
         </section>
 
-    @endguest
 
 
-    {{-- =========================
-         FOOTER
-    ========================== --}}
+        {{-- ========================================================= --}}
+        {{-- FONCTIONNALITÉS --}}
+        {{-- ========================================================= --}}
 
-    <footer>
+        <section
+            id="fonctionnalites"
+            class="
+                border-t
+                border-line/70
+                py-20
+            "
+        >
 
-        <strong>
-            Smart Personal Finance Wallet
-        </strong>
+            <div
+                class="
+                    mx-auto
+                    max-w-7xl
+                    px-5
+                    sm:px-6
+                    lg:px-8
+                "
+            >
 
-        <br><br>
+                <div class="max-w-2xl">
 
-        © {{ date('Y') }} — Tous droits réservés
+                    <h2
+                        class="
+                            font-display
+                            text-4xl
+                            text-ink
+                        "
+                    >
+                        Tout ce qu'il faut pour mieux
+                        comprendre ton argent.
+                    </h2>
+
+                    <p
+                        class="
+                            mt-4
+                            leading-7
+                            text-muted
+                        "
+                    >
+                        Enregistre tes opérations,
+                        organise ton budget et garde
+                        une vue claire de tes finances.
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="
+                        mt-10
+                        grid
+                        gap-5
+                        md:grid-cols-2
+                        lg:grid-cols-3
+                    "
+                >
+
+
+                    {{-- Transactions --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-primary-soft
+                                text-xl
+                                text-primary
+                            "
+                        >
+                            ↕
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Revenus et dépenses
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Ajoute, modifie et retrouve
+                            toutes tes transactions.
+                        </p>
+
+                    </article>
+
+
+                    {{-- Catégories --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-primary-soft
+                                text-xl
+                                text-primary
+                            "
+                        >
+                            ◈
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Catégories personnalisées
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Utilise les catégories globales
+                            ou crée celles qui correspondent
+                            à tes besoins.
+                        </p>
+
+                    </article>
+
+
+                    {{-- Historique --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-primary-soft
+                                text-xl
+                                text-primary
+                            "
+                        >
+                            ◎
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Historique clair
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Filtre tes opérations par type,
+                            catégorie ou date.
+                        </p>
+
+                    </article>
+
+
+                    {{-- Budgets --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-primary-soft
+                                text-xl
+                                text-primary
+                            "
+                        >
+                            ▤
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Budgets
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Fixe des limites et suis progressivement
+                            leur utilisation.
+                        </p>
+
+                    </article>
+
+
+                    {{-- Objectifs --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-primary-soft
+                                text-xl
+                                text-primary
+                            "
+                        >
+                            ◇
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Objectifs d'épargne
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Définis ce que tu veux financer
+                            et suis ta progression.
+                        </p>
+
+                    </article>
+
+
+                    {{-- Chatbot --}}
+                    <article
+                        class="
+                            glass-card
+                            rounded-[24px]
+                            p-7
+                        "
+                    >
+
+                        <div
+                            class="
+                                flex
+                                h-12
+                                w-12
+                                items-center
+                                justify-center
+                                rounded-xl
+                                bg-violet-soft
+                                text-xl
+                                text-violet
+                            "
+                        >
+                            ✦
+                        </div>
+
+                        <h3
+                            class="
+                                mt-5
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Assistant financier
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Pose des questions sur tes données
+                            financières depuis le chatbot.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        {{-- ========================================================= --}}
+        {{-- COMMENT ÇA MARCHE --}}
+        {{-- ========================================================= --}}
+
+        <section
+            id="fonctionnement"
+            class="
+                border-t
+                border-line/70
+                py-20
+            "
+        >
+
+            <div
+                class="
+                    mx-auto
+                    max-w-7xl
+                    px-5
+                    sm:px-6
+                    lg:px-8
+                "
+            >
+
+                <h2
+                    class="
+                        font-display
+                        text-4xl
+                        text-ink
+                    "
+                >
+                    Comment ça marche ?
+                </h2>
+
+
+                <div
+                    class="
+                        glass-card
+                        mt-10
+                        grid
+                        overflow-hidden
+                        rounded-[26px]
+                        md:grid-cols-3
+                    "
+                >
+
+
+                    <div
+                        class="
+                            border-b
+                            border-white/70
+                            p-8
+                            md:border-b-0
+                            md:border-r
+                        "
+                    >
+
+                        <p
+                            class="
+                                font-display
+                                text-4xl
+                                text-primary
+                            "
+                        >
+                            01
+                        </p>
+
+                        <h3
+                            class="
+                                mt-4
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Crée ton compte
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Inscris-toi et complète
+                            tes informations financières.
+                        </p>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            border-b
+                            border-white/70
+                            p-8
+                            md:border-b-0
+                            md:border-r
+                        "
+                    >
+
+                        <p
+                            class="
+                                font-display
+                                text-4xl
+                                text-primary
+                            "
+                        >
+                            02
+                        </p>
+
+                        <h3
+                            class="
+                                mt-4
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Ajoute tes opérations
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Enregistre simplement
+                            tes revenus et dépenses.
+                        </p>
+
+                    </div>
+
+
+                    <div class="p-8">
+
+                        <p
+                            class="
+                                font-display
+                                text-4xl
+                                text-primary
+                            "
+                        >
+                            03
+                        </p>
+
+                        <h3
+                            class="
+                                mt-4
+                                text-lg
+                                font-semibold
+                                text-ink
+                            "
+                        >
+                            Analyse ton argent
+                        </h3>
+
+                        <p
+                            class="
+                                mt-2
+                                text-sm
+                                leading-6
+                                text-muted
+                            "
+                        >
+                            Consulte ton solde,
+                            tes revenus et tes dépenses.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        {{-- ========================================================= --}}
+        {{-- ASSISTANT --}}
+        {{-- ========================================================= --}}
+
+        <section
+            id="assistant"
+            class="
+                border-t
+                border-line/70
+                py-20
+            "
+        >
+
+            <div
+                class="
+                    mx-auto
+                    grid
+                    max-w-7xl
+                    items-center
+                    gap-12
+                    px-5
+                    sm:px-6
+                    lg:grid-cols-2
+                    lg:px-8
+                "
+            >
+
+
+                <div>
+
+                    <span
+                        class="
+                            inline-flex
+                            rounded-full
+                            bg-violet-soft
+                            px-4
+                            py-2
+                            text-sm
+                            font-medium
+                            text-violet
+                        "
+                    >
+                        Fonctionnalité avancée
+                    </span>
+
+
+                    <h2
+                        class="
+                            mt-5
+                            font-display
+                            text-4xl
+                            text-ink
+                        "
+                    >
+                        Demande,
+                        au lieu de chercher.
+                    </h2>
+
+
+                    <p
+                        class="
+                            mt-4
+                            max-w-xl
+                            leading-7
+                            text-muted
+                        "
+                    >
+                        L'assistant financier pourra répondre
+                        à des questions à partir des données
+                        disponibles dans ton portefeuille.
+                    </p>
+
+                </div>
+
+
+
+                <div
+                    class="
+                        glass-card
+                        space-y-4
+                        rounded-[26px]
+                        p-7
+                    "
+                >
+
+                    <div
+                        class="
+                            ml-auto
+                            max-w-[85%]
+                            rounded-2xl
+                            rounded-br-md
+                            bg-ink
+                            px-5
+                            py-4
+                            text-sm
+                            text-white
+                            shadow-lg
+                        "
+                    >
+                        Combien ai-je dépensé ce mois-ci ?
+                    </div>
+
+
+                    <div
+                        class="
+                            max-w-[85%]
+                            rounded-2xl
+                            rounded-bl-md
+                            bg-violet-soft
+                            px-5
+                            py-4
+                            text-sm
+                            text-text
+                        "
+                    >
+                        Je pourrai analyser tes transactions
+                        et te répondre avec tes propres données.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        {{-- ========================================================= --}}
+        {{-- CTA --}}
+        {{-- ========================================================= --}}
+
+        <section
+            class="
+                px-5
+                py-20
+                sm:px-6
+                lg:px-8
+            "
+        >
+
+            <div
+                class="
+                    mx-auto
+                    max-w-7xl
+                    rounded-[32px]
+                    bg-gradient-to-br
+                    from-ink
+                    to-ink-soft
+                    px-6
+                    py-14
+                    text-center
+                    text-white
+                    shadow-2xl
+                    sm:px-10
+                "
+            >
+
+                <h2
+                    class="
+                        font-display
+                        text-4xl
+                    "
+                >
+                    Commence par suivre ton argent.
+                </h2>
+
+
+                <p
+                    class="
+                        mx-auto
+                        mt-4
+                        max-w-xl
+                        leading-7
+                        text-[#B9D2D6]
+                    "
+                >
+                    Quelques opérations suffisent
+                    pour obtenir une première vue
+                    claire de tes finances.
+                </p>
+
+
+                <div
+                    class="
+                        mt-7
+                        flex
+                        flex-wrap
+                        justify-center
+                        gap-3
+                    "
+                >
+
+                    @guest
+
+                        <a
+                            href="{{ route('register') }}"
+                            class="btn-primary"
+                        >
+                            Créer mon compte
+                        </a>
+
+                        <a
+                            href="{{ route('login') }}"
+                            class="btn-glass-dark"
+                        >
+                            J'ai déjà un compte
+                        </a>
+
+                    @else
+
+                        @if (Auth::user()->isUtilisateur())
+
+                            <a
+                                href="{{ route('transactions.index') }}"
+                                class="btn-primary"
+                            >
+                                Voir mes transactions
+                            </a>
+
+                        @else
+
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                class="btn-primary"
+                            >
+                                Administration
+                            </a>
+
+                        @endif
+
+                    @endguest
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    {{-- ========================================================= --}}
+    {{-- FOOTER CENTRÉ --}}
+    {{-- ========================================================= --}}
+
+    <footer
+        class="
+            border-t
+            border-line/70
+            py-12
+        "
+    >
+
+        <div
+            class="
+                mx-auto
+                flex
+                max-w-7xl
+                flex-col
+                items-center
+                justify-center
+                px-5
+                text-center
+                sm:px-6
+                lg:px-8
+            "
+        >
+
+            <p
+                class="
+                    text-base
+                    font-semibold
+                    text-ink
+                "
+            >
+                Portefeuille
+            </p>
+
+
+            <p
+                class="
+                    mt-1
+                    text-sm
+                    text-muted
+                "
+            >
+                Finance personnelle
+            </p>
+
+
+            <p
+                class="
+                    mt-5
+                    text-sm
+                    text-muted
+                "
+            >
+                © {{ date('Y') }}
+                Portefeuille Financier Personnel
+            </p>
+
+        </div>
 
     </footer>
 
-</body>
+</div>
 
-</html>
+@endsection
