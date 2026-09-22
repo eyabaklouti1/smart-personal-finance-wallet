@@ -1,219 +1,481 @@
 <x-guest-layout>
 
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
 
-        {{-- Nom --}}
-        <div>
-            <x-input-label
-                for="nom"
-                :value="__('Nom')"
-            />
+    {{-- ========================================================= --}}
+    {{-- TITRE --}}
+    {{-- ========================================================= --}}
 
-            <x-text-input
-                id="nom"
-                class="block mt-1 w-full"
-                type="text"
-                name="nom"
-                :value="old('nom')"
-                required
-                autofocus
-                autocomplete="family-name"
-            />
+    <div>
 
-            <x-input-error
-                :messages="$errors->get('nom')"
-                class="mt-2"
-            />
-        </div>
+        <h2
+            class="
+                text-3xl
+                font-semibold
+                tracking-tight
+                text-ink
+            "
+        >
+            Créer un compte
+        </h2>
 
 
-        {{-- Prénom --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="prenom"
-                :value="__('Prénom')"
-            />
-
-            <x-text-input
-                id="prenom"
-                class="block mt-1 w-full"
-                type="text"
-                name="prenom"
-                :value="old('prenom')"
-                required
-                autocomplete="given-name"
-            />
-
-            <x-input-error
-                :messages="$errors->get('prenom')"
-                class="mt-2"
-            />
-        </div>
-
-
-        {{-- Email --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="email"
-                :value="__('Email')"
-            />
-
-            <x-text-input
-                id="email"
-                class="block mt-1 w-full"
-                type="email"
-                name="email"
-                :value="old('email')"
-                required
-                autocomplete="username"
-            />
-
-            <x-input-error
-                :messages="$errors->get('email')"
-                class="mt-2"
-            />
-        </div>
-
-
-        {{-- Revenu mensuel --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="revenu_mensuel"
-                :value="__('Revenu mensuel')"
-            />
-
-            <x-text-input
-                id="revenu_mensuel"
-                class="block mt-1 w-full"
-                type="number"
-                name="revenu_mensuel"
-                :value="old('revenu_mensuel')"
-                required
-                min="0"
-                step="0.01"
-            />
-
-            <x-input-error
-                :messages="$errors->get('revenu_mensuel')"
-                class="mt-2"
-            />
-        </div>
-
-        {{-- Solde initial --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="solde"
-                :value="__('Solde initial')"
-            />
-
-            <x-text-input
-                id="solde"
-                class="block mt-1 w-full"
-                type="number"
-                name="solde"
-                :value="old('solde', 0)"
-                required
-                min="0"
-                step="0.01"
-            />
-
-            <x-input-error
-                :messages="$errors->get('solde')"
-                class="mt-2"
-            />
-
-        </div>
-
-        {{-- Mot de passe --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="password"
-                :value="__('Mot de passe')"
-            />
-
-            <x-text-input
-                id="password"
-                class="block mt-1 w-full"
-                type="password"
-                name="password"
-                required
-                autocomplete="new-password"
-            />
-
-            <x-input-error
-                :messages="$errors->get('password')"
-                class="mt-2"
-            />
-
-        </div>
-
-
-        {{-- Confirmation mot de passe --}}
-        <div class="mt-4">
-
-            <x-input-label
-                for="password_confirmation"
-                :value="__('Confirmer le mot de passe')"
-            />
-
-            <x-text-input
-                id="password_confirmation"
-                class="block mt-1 w-full"
-                type="password"
-                name="password_confirmation"
-                required
-                autocomplete="new-password"
-            />
-
-            <x-input-error
-                :messages="$errors->get('password_confirmation')"
-                class="mt-2"
-            />
-
-        </div>
-
-
-        {{-- Afficher les mots de passe --}}
-        <div class="mt-3 flex items-center">
-
-            <input
-                id="show_password"
-                type="checkbox"
-                class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                onclick="togglePasswords()"
-            >
-
-            <label
-                for="show_password"
-                class="ms-2 text-sm text-gray-600"
-            >
-                Afficher les mots de passe
-            </label>
-
-        </div>
-        {{-- Boutons --}}
-        <div class="flex items-center justify-end mt-6">
+        <p
+            class="
+                mt-3
+                text-sm
+                text-muted
+            "
+        >
+            Déjà inscrit ?
 
             <a
-                class="underline text-sm text-gray-600 hover:text-gray-900"
                 href="{{ route('login') }}"
+                class="auth-link"
             >
-                {{ __('Déjà inscrit ?') }}
+                Se connecter
             </a>
 
-            <x-primary-button class="ms-4">
-                {{ __('S’inscrire') }}
-            </x-primary-button>
+        </p>
+
+    </div>
+
+
+
+    {{-- ========================================================= --}}
+    {{-- ERREURS --}}
+    {{-- ========================================================= --}}
+
+    @if ($errors->any())
+
+        <div
+            class="
+                mt-6
+                rounded-2xl
+                border-l-4
+                border-danger
+                bg-danger-soft
+                px-4
+                py-3
+            "
+        >
+
+            <p
+                class="
+                    text-sm
+                    font-medium
+                    text-danger
+                "
+            >
+                Certains champs doivent être corrigés.
+            </p>
 
         </div>
 
+    @endif
+
+
+
+    {{-- ========================================================= --}}
+    {{-- FORMULAIRE --}}
+    {{-- ========================================================= --}}
+
+    <form
+        method="POST"
+        action="{{ route('register') }}"
+        class="
+            mt-8
+            space-y-5
+        "
+    >
+
+        @csrf
+
+
+
+        {{-- PRÉNOM + NOM --}}
+        <div
+            class="
+                grid
+                gap-5
+                sm:grid-cols-2
+            "
+        >
+
+
+            {{-- Prénom --}}
+            <div>
+
+                <label
+                    for="prenom"
+                    class="auth-label"
+                >
+                    Prénom
+                </label>
+
+
+                <input
+                    id="prenom"
+                    name="prenom"
+                    type="text"
+
+                    value="{{ old('prenom') }}"
+
+                    required
+                    autofocus
+                    autocomplete="given-name"
+
+                    placeholder="Prénom"
+
+                    class="auth-input"
+                >
+
+
+                @error('prenom')
+
+                    <p class="auth-error">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+            </div>
+
+
+
+            {{-- Nom --}}
+            <div>
+
+                <label
+                    for="nom"
+                    class="auth-label"
+                >
+                    Nom
+                </label>
+
+
+                <input
+                    id="nom"
+                    name="nom"
+                    type="text"
+
+                    value="{{ old('nom') }}"
+
+                    required
+                    autocomplete="family-name"
+
+                    placeholder="Nom"
+
+                    class="auth-input"
+                >
+
+
+                @error('nom')
+
+                    <p class="auth-error">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+            </div>
+
+        </div>
+
+
+
+        {{-- EMAIL --}}
+        <div>
+
+            <label
+                for="email"
+                class="auth-label"
+            >
+                Email
+            </label>
+
+
+            <input
+                id="email"
+                name="email"
+                type="email"
+
+                value="{{ old('email') }}"
+
+                required
+                autocomplete="email"
+
+                placeholder="nom@exemple.com"
+
+                class="auth-input"
+            >
+
+
+            @error('email')
+
+                <p class="auth-error">
+                    {{ $message }}
+                </p>
+
+            @enderror
+
+        </div>
+        {{-- REVENU MENSUEL + SOLDE --}}
+<div
+    class="
+        grid
+        gap-5
+        sm:grid-cols-2
+    "
+>
+
+    {{-- Revenu mensuel --}}
+    <div>
+
+        <label
+            for="revenu_mensuel"
+            class="auth-label"
+        >
+            Revenu mensuel
+        </label>
+
+        <div class="relative">
+
+            <input
+                id="revenu_mensuel"
+                name="revenu_mensuel"
+                type="number"
+
+                value="{{ old('revenu_mensuel') }}"
+
+                min="0"
+                step="0.001"
+
+                required
+
+                placeholder="Ex : 2500.000"
+
+                class="
+                    auth-input
+                    pr-14
+                "
+            >
+
+            <span
+                class="
+                    pointer-events-none
+                    absolute
+                    right-4
+                    top-1/2
+                    -translate-y-1/2
+                    text-sm
+                    font-medium
+                    text-muted
+                "
+            >
+                DT
+            </span>
+
+        </div>
+
+        @error('revenu_mensuel')
+
+            <p class="auth-error">
+                {{ $message }}
+            </p>
+
+        @enderror
+
+    </div>
+
+
+    {{-- Solde --}}
+    <div>
+
+        <label
+            for="solde"
+            class="auth-label"
+        >
+            Solde actuel
+        </label>
+
+        <div class="relative">
+
+            <input
+                id="solde"
+                name="solde"
+                type="number"
+
+                value="{{ old('solde') }}"
+
+                step="0.001"
+
+                required
+
+                placeholder="Ex : 1200.000"
+
+                class="
+                    auth-input
+                    pr-14
+                "
+            >
+
+            <span
+                class="
+                    pointer-events-none
+                    absolute
+                    right-4
+                    top-1/2
+                    -translate-y-1/2
+                    text-sm
+                    font-medium
+                    text-muted
+                "
+            >
+                DT
+            </span>
+
+        </div>
+
+        @error('solde')
+
+            <p class="auth-error">
+                {{ $message }}
+            </p>
+
+        @enderror
+
+    </div>
+
+</div>
+
+
+
+        {{-- PASSWORD --}}
+        <div>
+
+            <label
+                for="password"
+                class="auth-label"
+            >
+                Mot de passe
+            </label>
+
+
+            <input
+                id="password"
+                name="password"
+                type="password"
+
+                required
+                autocomplete="new-password"
+
+                placeholder="••••••••"
+
+                class="auth-input"
+            >
+
+
+            @error('password')
+
+                <p class="auth-error">
+                    {{ $message }}
+                </p>
+
+            @enderror
+
+        </div>
+
+
+
+        {{-- CONFIRMATION --}}
+        <div>
+
+            <label
+                for="password_confirmation"
+                class="auth-label"
+            >
+                Confirmer le mot de passe
+            </label>
+
+
+            <input
+                id="password_confirmation"
+                name="password_confirmation"
+                type="password"
+
+                required
+                autocomplete="new-password"
+
+                placeholder="••••••••"
+
+                class="auth-input"
+            >
+
+        </div>
+
+
+
+        {{-- INFORMATION --}}
+        <div
+            class="
+                rounded-2xl
+                border
+                border-white/70
+                bg-white/45
+                px-4
+                py-3
+                text-sm
+                leading-6
+                text-muted
+                backdrop-blur-xl
+            "
+        >
+            En créant ton compte, tu pourras enregistrer
+            tes transactions et organiser tes finances
+            depuis ton espace personnel.
+        </div>
+
+
+
+        {{-- SUBMIT --}}
+        <button
+            type="submit"
+            class="
+                btn-primary
+                w-full
+                py-3.5
+                text-base
+            "
+        >
+            Créer mon compte
+        </button>
+
     </form>
+
+
+
+    {{-- Retour --}}
+    <div
+        class="
+            mt-7
+            text-center
+        "
+    >
+
+        <a
+            href="{{ route('home') }}"
+            class="
+                text-sm
+                text-muted
+                transition
+                hover:text-ink
+            "
+        >
+            ← Retour à l'accueil
+        </a>
+
+    </div>
+
 
 </x-guest-layout>
 

@@ -1,168 +1,341 @@
 <section>
+
+
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            Informations du profil
+
+        <h2
+            class="
+                text-lg
+                font-semibold
+                text-ink
+            "
+        >
+            Informations personnelles
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            Modifiez les informations de votre compte.
+
+        <p
+            class="
+                mt-1
+                text-sm
+                text-muted
+            "
+        >
+            Mets à jour les informations
+            associées à ton compte.
         </p>
+
     </header>
 
+
+
     <form
-        method="post"
+        method="POST"
         action="{{ route('profile.update') }}"
-        class="mt-6 space-y-6"
+        class="
+            mt-6
+            space-y-5
+        "
     >
+
         @csrf
         @method('patch')
 
 
-        {{-- Nom --}}
-        <div>
-            <x-input-label
-                for="nom"
-                :value="__('Nom')"
-            />
 
-            <x-text-input
-                id="nom"
-                name="nom"
-                type="text"
-                class="mt-1 block w-full"
-                :value="old('nom', $user->nom)"
-                required
-                autofocus
-            />
+        {{-- NOM + PRÉNOM --}}
+        <div
+            class="
+                grid
+                gap-5
+                sm:grid-cols-2
+            "
+        >
 
-            <x-input-error
-                class="mt-2"
-                :messages="$errors->get('nom')"
-            />
-        </div>
-
-
-        {{-- Prénom --}}
-        <div>
-            <x-input-label
-                for="prenom"
-                :value="__('Prénom')"
-            />
-
-            <x-text-input
-                id="prenom"
-                name="prenom"
-                type="text"
-                class="mt-1 block w-full"
-                :value="old('prenom', $user->prenom)"
-                required
-            />
-
-            <x-input-error
-                class="mt-2"
-                :messages="$errors->get('prenom')"
-            />
-        </div>
-
-
-        {{-- Email --}}
-        <div>
-            <x-input-label
-                for="email"
-                :value="__('Email')"
-            />
-
-            <x-text-input
-                id="email"
-                name="email"
-                type="email"
-                class="mt-1 block w-full"
-                :value="old('email', $user->email)"
-                required
-            />
-
-            <x-input-error
-                class="mt-2"
-                :messages="$errors->get('email')"
-            />
-        </div>
-
-
-        {{-- Informations financières uniquement User --}}
-        @if($user->isUtilisateur())
 
             <div>
-                <x-input-label
-                    for="revenu_mensuel"
-                    :value="__('Revenu mensuel')"
-                />
 
-                <x-text-input
-                    id="revenu_mensuel"
-                    name="revenu_mensuel"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    class="mt-1 block w-full"
-                    :value="old(
-                        'revenu_mensuel',
-                        $user->revenu_mensuel
-                    )"
+                <label
+                    for="prenom"
+                    class="app-label"
+                >
+                    Prénom
+                </label>
+
+                <input
+                    id="prenom"
+                    name="prenom"
+                    type="text"
+                    value="{{ old(
+                        'prenom',
+                        $user->prenom
+                    ) }}"
                     required
-                />
+                    autocomplete="given-name"
+                    class="app-input"
+                >
 
-                <x-input-error
-                    class="mt-2"
-                    :messages="$errors->get('revenu_mensuel')"
-                />
+                @error('prenom')
+
+                    <p class="app-error">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
             </div>
 
 
+
             <div>
-                <x-input-label
-                    for="solde"
-                    :value="__('Solde')"
-                />
 
-                <x-text-input
-                    id="solde"
-                    name="solde"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    class="mt-1 block w-full"
-                    :value="old(
-                        'solde',
-                        $user->solde
-                    )"
+                <label
+                    for="nom"
+                    class="app-label"
+                >
+                    Nom
+                </label>
+
+                <input
+                    id="nom"
+                    name="nom"
+                    type="text"
+                    value="{{ old(
+                        'nom',
+                        $user->nom
+                    ) }}"
                     required
-                />
+                    autocomplete="family-name"
+                    class="app-input"
+                >
 
-                <x-input-error
-                    class="mt-2"
-                    :messages="$errors->get('solde')"
-                />
+                @error('nom')
+
+                    <p class="app-error">
+                        {{ $message }}
+                    </p>
+
+                @enderror
+
+            </div>
+
+        </div>
+
+
+
+        {{-- EMAIL --}}
+        <div>
+
+            <label
+                for="email"
+                class="app-label"
+            >
+                Email
+            </label>
+
+
+            <input
+                id="email"
+                name="email"
+                type="email"
+                value="{{ old(
+                    'email',
+                    $user->email
+                ) }}"
+                required
+                autocomplete="email"
+                class="app-input"
+            >
+
+
+            @error('email')
+
+                <p class="app-error">
+                    {{ $message }}
+                </p>
+
+            @enderror
+
+        </div>
+
+
+
+        {{-- FINANCES USER UNIQUEMENT --}}
+        @if ($user->isUtilisateur())
+
+            <div
+                class="
+                    grid
+                    gap-5
+                    sm:grid-cols-2
+                "
+            >
+
+
+                <div>
+
+                    <label
+                        for="revenu_mensuel"
+                        class="app-label"
+                    >
+                        Revenu mensuel
+                    </label>
+
+
+                    <div class="relative">
+
+                        <input
+                            id="revenu_mensuel"
+                            name="revenu_mensuel"
+                            type="number"
+                            step="0.001"
+                            min="0"
+
+                            value="{{ old(
+                                'revenu_mensuel',
+                                $user->revenu_mensuel
+                            ) }}"
+
+                            required
+
+                            class="
+                                app-input
+                                pr-14
+                            "
+                        >
+
+
+                        <span
+                            class="
+                                pointer-events-none
+                                absolute
+                                right-4
+                                top-[42px]
+                                text-sm
+                                text-muted
+                            "
+                        >
+                            DT
+                        </span>
+
+                    </div>
+
+
+                    @error('revenu_mensuel')
+
+                        <p class="app-error">
+                            {{ $message }}
+                        </p>
+
+                    @enderror
+
+                </div>
+
+
+
+                <div>
+
+                    <label
+                        for="solde"
+                        class="app-label"
+                    >
+                        Solde de départ
+                    </label>
+
+
+                    <div class="relative">
+
+                        <input
+                            id="solde"
+                            name="solde"
+                            type="number"
+                            step="0.001"
+
+                            value="{{ old(
+                                'solde',
+                                $user->solde
+                            ) }}"
+
+                            required
+
+                            class="
+                                app-input
+                                pr-14
+                            "
+                        >
+
+
+                        <span
+                            class="
+                                pointer-events-none
+                                absolute
+                                right-4
+                                top-[42px]
+                                text-sm
+                                text-muted
+                            "
+                        >
+                            DT
+                        </span>
+
+                    </div>
+
+
+                    @error('solde')
+
+                        <p class="app-error">
+                            {{ $message }}
+                        </p>
+
+                    @enderror
+
+                </div>
+
             </div>
 
         @endif
 
 
-        <div class="flex items-center gap-4">
 
-            <x-primary-button>
+        {{-- BUTTON --}}
+        <div
+            class="
+                flex
+                items-center
+                gap-4
+            "
+        >
+
+            <button
+                type="submit"
+                class="btn-primary"
+            >
                 Enregistrer
-            </x-primary-button>
+            </button>
 
-            @if (session('status') === 'profile-updated')
+
+            @if (
+                session('status')
+                === 'profile-updated'
+            )
 
                 <p
                     x-data="{ show: true }"
                     x-show="show"
                     x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
+                    x-init="
+                        setTimeout(
+                            () => show = false,
+                            2500
+                        )
+                    "
+                    class="
+                        text-sm
+                        font-medium
+                        text-primary
+                    "
                 >
-                    Enregistré.
+                    Enregistré
                 </p>
 
             @endif
@@ -170,4 +343,5 @@
         </div>
 
     </form>
+
 </section>

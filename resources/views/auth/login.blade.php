@@ -1,74 +1,310 @@
 <x-guest-layout>
 
-    {{-- Titre selon l'accès choisi --}}
-    @if(request('espace') === 'admin')
 
-        <div class="mb-6 text-center">
-            <h2 class="text-2xl font-bold text-gray-900">
-                Espace Administrateur
-            </h2>
+    {{-- ========================================================= --}}
+    {{-- TITRE --}}
+    {{-- ========================================================= --}}
 
-            <p class="mt-2 text-sm text-gray-600">
-                Connectez-vous avec votre compte administrateur.
-            </p>
-        </div>
+    <div>
 
-    @else
+        <h2
+            class="
+                text-3xl
+                font-semibold
+                tracking-tight
+                text-ink
+            "
+        >
+            Se connecter
+        </h2>
 
-        <div class="mb-6 text-center">
-            <h2 class="text-2xl font-bold text-gray-900">
-                Connexion
-            </h2>
 
-            <p class="mt-2 text-sm text-gray-600">
-                Connectez-vous à votre compte.
-            </p>
+        <p
+            class="
+                mt-3
+                text-sm
+                text-muted
+            "
+        >
+            Pas encore de compte ?
+
+            @if (Route::has('register'))
+
+                <a
+                    href="{{ route('register') }}"
+                    class="auth-link"
+                >
+                    Créer un compte
+                </a>
+
+            @endif
+
+        </p>
+
+    </div>
+
+
+
+    {{-- ========================================================= --}}
+    {{-- MESSAGE SESSION --}}
+    {{-- ========================================================= --}}
+
+    @if (session('status'))
+
+        <div
+            class="
+                mt-6
+                rounded-2xl
+                border-l-4
+                border-primary
+                bg-primary-soft
+                px-4
+                py-3
+                text-sm
+                text-primary
+            "
+        >
+            {{ session('status') }}
         </div>
 
     @endif
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+
+
+    {{-- ========================================================= --}}
+    {{-- ERREURS GÉNÉRALES --}}
+    {{-- ========================================================= --}}
+
+    @if ($errors->any())
+
+        <div
+            class="
+                mt-6
+                rounded-2xl
+                border-l-4
+                border-danger
+                bg-danger-soft
+                px-4
+                py-3
+            "
+        >
+
+            <p
+                class="
+                    text-sm
+                    font-medium
+                    text-danger
+                "
+            >
+                Vérifie les informations saisies.
+            </p>
+
+        </div>
+
+    @endif
+
+
+
+    {{-- ========================================================= --}}
+    {{-- FORMULAIRE --}}
+    {{-- ========================================================= --}}
+
+    <form
+        method="POST"
+        action="{{ route('login') }}"
+        class="
+            mt-8
+            space-y-6
+        "
+    >
+
         @csrf
 
-        <!-- Email Address -->
+
+
+        {{-- EMAIL --}}
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+            <label
+                for="email"
+                class="auth-label"
+            >
+                Email
             </label>
+
+
+            <input
+                id="email"
+                name="email"
+                type="email"
+
+                value="{{ old('email') }}"
+
+                required
+                autofocus
+                autocomplete="username"
+
+                placeholder="nom@exemple.com"
+
+                class="auth-input"
+            >
+
+
+            @error('email')
+
+                <p class="auth-error">
+                    {{ $message }}
+                </p>
+
+            @enderror
+
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+
+
+        {{-- MOT DE PASSE --}}
+        <div>
+
+            <label
+                for="password"
+                class="auth-label"
+            >
+                Mot de passe
+            </label>
+
+
+            <input
+                id="password"
+                name="password"
+                type="password"
+
+                required
+                autocomplete="current-password"
+
+                placeholder="••••••••"
+
+                class="auth-input"
+            >
+
+
+            @error('password')
+
+                <p class="auth-error">
+                    {{ $message }}
+                </p>
+
+            @enderror
+
+        </div>
+
+
+
+        {{-- OPTIONS --}}
+        <div
+            class="
+                flex
+                flex-col
+                gap-4
+                sm:flex-row
+                sm:items-center
+                sm:justify-between
+            "
+        >
+
+
+            {{-- Remember --}}
+            <label
+                for="remember_me"
+                class="
+                    inline-flex
+                    cursor-pointer
+                    items-center
+                    gap-3
+                "
+            >
+
+                <input
+                    id="remember_me"
+                    name="remember"
+                    type="checkbox"
+
+                    class="
+                        h-4
+                        w-4
+                        rounded
+                        border-line
+                        text-primary
+                        focus:ring-primary
+                    "
+                >
+
+                <span
+                    class="
+                        text-sm
+                        text-muted
+                    "
+                >
+                    Rester connecté
+                </span>
+
+            </label>
+
+
+
+            {{-- Forgot password --}}
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+
+                <a
+                    href="{{ route('password.request') }}"
+                    class="auth-link"
+                >
+                    Mot de passe oublié ?
                 </a>
+
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+
+
+
+        {{-- SUBMIT --}}
+        <button
+            type="submit"
+            class="
+                btn-primary
+                w-full
+                py-3.5
+                text-base
+            "
+        >
+            Se connecter
+        </button>
+
     </form>
+
+
+
+    {{-- Retour Home --}}
+    <div
+        class="
+            mt-8
+            text-center
+        "
+    >
+
+        <a
+            href="{{ route('home') }}"
+            class="
+                text-sm
+                text-muted
+                transition
+                hover:text-ink
+            "
+        >
+            ← Retour à l'accueil
+        </a>
+
+    </div>
+
+
 </x-guest-layout>

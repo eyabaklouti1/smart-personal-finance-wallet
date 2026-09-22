@@ -1,171 +1,557 @@
-<?php
-    $dashboardRoute = Auth::user()->isAdministrateur()
-        ? 'admin.dashboard'
-        : 'dashboard';
-?>
+@php
 
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+    $user = Auth::user();
 
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route($dashboardRoute) }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+    /*
+    |--------------------------------------------------------------------------
+    | Initiales utilisateur
+    |--------------------------------------------------------------------------
+    */
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link
-                        :href="route($dashboardRoute)"
-                        :active="request()->routeIs($dashboardRoute)"
-                    >
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                     @if (Auth::user()->isUtilisateur())
+    $initials = mb_strtoupper(
+        mb_substr($user->prenom ?? '', 0, 1)
+        .
+        mb_substr($user->nom ?? '', 0, 1)
+    );
 
-                        <x-nav-link
-                            :href="route('transactions.index')"
-                            :active="request()->routeIs('transactions.*')"
-                        >
-                            Transactions
-                        </x-nav-link>
 
-                        <x-nav-link
-                            :href="route('categories-personnalisees.index')"
-                            :active="request()->routeIs('categories-personnalisees.*')"
-                        >
-                            Mes catégories
-                        </x-nav-link>
+    /*
+    |--------------------------------------------------------------------------
+    | Menu selon le rôle
+    |--------------------------------------------------------------------------
+    */
 
-                    @endif
+    if ($user->isAdministrateur()) {
 
-                    @if (Auth::user()->isAdministrateur())
+        $menuItems = [
 
-                        <x-nav-link
-                            :href="route('admin.categories-globales.index')"
-                            :active="request()->routeIs('admin.categories-globales.*')"
-                        >
-                            Catégories globales
-                        </x-nav-link>
+            [
+                'label' => 'Vue plateforme',
+                'route' => 'admin.dashboard',
+                'active' => 'admin.dashboard',
+            ],
 
-                    @endif
-                </div>
-            </div>
+            [
+                'label' => 'Catégories globales',
+                'route' => 'admin.categories.index',
+                'active' => 'admin.categories.*',
+            ],
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->prenom }} {{ Auth::user()->nom }}</div>
+            /*
+             * Gestion des utilisateurs :
+             * fonctionnalité prévue au Sprint 4.
+             *
+             * On affiche simplement l'élément
+             * sans créer de faux lien.
+             */
+            [
+                'label' => 'Utilisateurs',
+                'route' => null,
+                'active' => null,
+            ],
+        ];
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+    } else {
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+        $menuItems = [
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+            [
+                'label' => 'Tableau de bord',
+                'route' => 'dashboard',
+                'active' => 'dashboard',
+            ],
 
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+            [
+                'label' => 'Transactions',
+                'route' => 'transactions.index',
+                'active' => 'transactions.*',
+            ],
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
+            [
+                'label' => 'Catégories',
+                'route' => 'categories-personnalisees.index',
+                'active' => 'categories-personnalisees.*',
+            ],
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link
-                :href="route($dashboardRoute)"
-                :active="request()->routeIs($dashboardRoute)"
+            /*
+             * Fonctionnalités des prochains sprints.
+             */
+            [
+                'label' => 'Budgets',
+                'route' => null,
+                'active' => null,
+            ],
+
+            [
+                'label' => "Objectifs d'épargne",
+                'route' => null,
+                'active' => null,
+            ],
+
+            [
+                'label' => 'Assistant financier',
+                'route' => null,
+                'active' => null,
+            ],
+        ];
+    }
+
+@endphp
+
+
+
+{{-- ========================================================= --}}
+{{-- SIDEBAR DESKTOP --}}
+{{-- ========================================================= --}}
+
+<aside
+    class="
+        hidden
+        min-h-[calc(100vh-2rem)]
+        flex-col
+        bg-gradient-to-b
+        from-ink
+        to-[#355578]
+        p-5
+        text-white
+        lg:flex
+    "
+>
+
+    {{-- ===================================================== --}}
+    {{-- LOGO --}}
+    {{-- ===================================================== --}}
+
+    <a
+        href="{{ route('home') }}"
+        class="
+            flex
+            items-center
+            gap-3
+            px-2
+        "
+    >
+
+        <img
+            src="{{ asset('images/wallet-logo.png') }}"
+            alt="Portefeuille"
+            class="
+                h-11
+                w-11
+                rounded-xl
+                object-cover
+            "
+        >
+
+
+        <div>
+
+            <p
+                class="
+                    font-semibold
+                    text-white
+                "
             >
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            @if (Auth::user()->isUtilisateur())
+                {{ $user->isAdministrateur()
+                    ? 'Administration'
+                    : 'Portefeuille'
+                }}
+            </p>
 
-                <x-responsive-nav-link
-                    :href="route('transactions.index')"
-                    :active="request()->routeIs('transactions.*')"
-                >
-                    Transactions
-                </x-responsive-nav-link>
 
-                <x-responsive-nav-link
-                    :href="route('categories-personnalisees.index')"
-                    :active="request()->routeIs('categories-personnalisees.*')"
+            <p
+                class="
+                    text-xs
+                    text-[#8FB3B8]
+                "
+            >
+                {{ $user->isAdministrateur()
+                    ? 'Console plateforme'
+                    : 'Finance personnelle'
+                }}
+            </p>
+
+        </div>
+
+    </a>
+
+
+
+    {{-- ===================================================== --}}
+    {{-- MENU --}}
+    {{-- ===================================================== --}}
+
+    <nav
+        class="
+            mt-10
+            space-y-1
+        "
+    >
+
+        @foreach ($menuItems as $item)
+
+            @if (
+                $item['route']
+                && Route::has($item['route'])
+            )
+
+                <x-sidebar-link
+                    :href="route($item['route'])"
+                    :active="request()->routeIs($item['active'])"
                 >
-                    Mes catégories
-                </x-responsive-nav-link>
+                    {{ $item['label'] }}
+                </x-sidebar-link>
+
+            @else
+
+                {{-- Fonctionnalité pas encore développée --}}
+                <div
+                    class="
+                        flex
+                        cursor-not-allowed
+                        items-center
+                        gap-3
+                        rounded-xl
+                        px-4
+                        py-3
+                        text-sm
+                        text-[#8FB3B8]/60
+                    "
+                >
+
+                    <span
+                        class="
+                            h-1.5
+                            w-1.5
+                            rounded-full
+                            bg-[#8FB3B8]/50
+                        "
+                    ></span>
+
+                    {{ $item['label'] }}
+
+                </div>
 
             @endif
 
-            @if (Auth::user()->isAdministrateur())
+        @endforeach
 
-                <x-responsive-nav-link
-                    :href="route('admin.categories-globales.index')"
-                    :active="request()->routeIs('admin.categories-globales.*')"
+    </nav>
+
+
+
+    {{-- ===================================================== --}}
+    {{-- UTILISATEUR CONNECTÉ --}}
+    {{-- ===================================================== --}}
+
+    <div
+        class="
+            mt-auto
+            border-t
+            border-white/15
+            pt-5
+        "
+    >
+
+        <a
+            href="{{ route('profile.edit') }}"
+            class="
+                flex
+                items-center
+                gap-3
+                rounded-xl
+                p-2
+                transition
+                hover:bg-white/10
+            "
+        >
+
+            <span
+                class="
+                    flex
+                    h-10
+                    w-10
+                    items-center
+                    justify-center
+                    rounded-full
+                    bg-primary
+                    text-sm
+                    font-semibold
+                    text-white
+                    shadow-lg
+                "
+            >
+                {{ $initials }}
+            </span>
+
+
+            <div class="min-w-0">
+
+                <p
+                    class="
+                        truncate
+                        text-sm
+                        font-medium
+                        text-white
+                    "
                 >
-                    Catégories globales
-                </x-responsive-nav-link>
+                    {{ $user->prenom }}
+                    {{ $user->nom }}
+                </p>
 
-            @endif
-        </div>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->prenom }} {{ Auth::user()->nom }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
+                <p
+                    class="
+                        text-xs
+                        text-[#8FB3B8]
+                    "
+                >
+                    Mon profil
+                </p>
+
             </div>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
+        </a>
 
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
 
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
 
-                </form>
-                
-            </div>
-        </div>
+        {{-- Déconnexion --}}
+        <form
+            method="POST"
+            action="{{ route('logout') }}"
+            class="mt-3"
+        >
+
+            @csrf
+
+
+            <button
+                type="submit"
+                class="
+                    flex
+                    w-full
+                    items-center
+                    gap-2
+                    rounded-xl
+                    px-3
+                    py-2
+                    text-left
+                    text-sm
+                    text-[#A9C2C7]
+                    transition
+                    hover:bg-white/10
+                    hover:text-white
+                "
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+
+                    <path
+                        d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                    />
+
+                    <path d="M16 17l5-5-5-5" />
+
+                    <path d="M21 12H9" />
+
+                </svg>
+
+                Déconnexion
+
+            </button>
+
+        </form>
+
     </div>
-</nav>
+
+</aside>
+
+
+
+{{-- ========================================================= --}}
+{{-- NAVIGATION MOBILE --}}
+{{-- ========================================================= --}}
+
+<div
+    x-data="{ open: false }"
+    class="
+        border-b
+        border-white/60
+        bg-ink
+        text-white
+        lg:hidden
+    "
+>
+
+    <div
+        class="
+            flex
+            items-center
+            justify-between
+            px-5
+            py-4
+        "
+    >
+
+        <a
+            href="{{ route('home') }}"
+            class="
+                flex
+                items-center
+                gap-3
+            "
+        >
+
+            <img
+                src="{{ asset('images/wallet-logo.png') }}"
+                alt="Portefeuille"
+                class="
+                    h-10
+                    w-10
+                    rounded-xl
+                    object-cover
+                "
+            >
+
+
+            <span class="font-semibold">
+
+                {{ $user->isAdministrateur()
+                    ? 'Administration'
+                    : 'Portefeuille'
+                }}
+
+            </span>
+
+        </a>
+
+
+
+        <button
+            type="button"
+            @click="open = !open"
+            class="
+                rounded-xl
+                border
+                border-white/20
+                p-2
+            "
+        >
+            ☰
+        </button>
+
+    </div>
+
+
+
+    <div
+        x-show="open"
+        x-transition
+        class="
+            space-y-1
+            border-t
+            border-white/10
+            px-4
+            pb-5
+            pt-3
+        "
+    >
+
+        @foreach ($menuItems as $item)
+
+            @if (
+                $item['route']
+                && Route::has($item['route'])
+            )
+
+                <x-sidebar-link
+                    :href="route($item['route'])"
+                    :active="request()->routeIs($item['active'])"
+                >
+                    {{ $item['label'] }}
+                </x-sidebar-link>
+
+            @else
+
+                <div
+                    class="
+                        flex
+                        cursor-not-allowed
+                        items-center
+                        gap-3
+                        rounded-xl
+                        px-4
+                        py-3
+                        text-sm
+                        text-[#8FB3B8]/60
+                    "
+                >
+
+                    <span
+                        class="
+                            h-1.5
+                            w-1.5
+                            rounded-full
+                            bg-[#8FB3B8]/50
+                        "
+                    ></span>
+
+                    {{ $item['label'] }}
+
+                </div>
+
+            @endif
+
+        @endforeach
+
+
+
+        <x-sidebar-link
+            :href="route('profile.edit')"
+            :active="request()->routeIs('profile.*')"
+        >
+            Mon profil
+        </x-sidebar-link>
+
+
+
+        <form
+            method="POST"
+            action="{{ route('logout') }}"
+            class="pt-2"
+        >
+
+            @csrf
+
+
+            <button
+                type="submit"
+                class="
+                    w-full
+                    rounded-xl
+                    px-4
+                    py-3
+                    text-left
+                    text-sm
+                    text-[#A9C2C7]
+                    transition
+                    hover:bg-white/10
+                    hover:text-white
+                "
+            >
+                Déconnexion
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
