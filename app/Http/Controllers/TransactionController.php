@@ -8,97 +8,282 @@ use App\Http\Requests\StoreTransactionRequest;
 use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\Categorie;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Historique des transactions.
      */
-    public function index(Request $request)
-    {
-        $query = $request->user()
+    public function index(
+        Request $request
+    ): View {
+
+        $user = $request->user();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Requête de base
+        |--------------------------------------------------------------------------
+        |
+        | Important :
+        | on part TOUJOURS des transactions de l'utilisateur.
+        | Un utilisateur ne peut donc jamais voir celles d'un autre compte.
+        |
+        */
+
+        $query = $user
             ->transactions()
-            ->with('categorie')
-            ->orderByDesc('date')
-            ->orderByDesc('id');
+            ->with('categorie');
+
 
         /*
-         * Filtre par type :
-         * revenu / depense
-         */
-        if ($request->filled('type')) {
+        |--------------------------------------------------------------------------
+        | Recherche
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('q')) {
+
+            $search = trim(
+                (string) $request->input('q')
+            );
+
+
             $query->where(
-                'type',
-                $request->type
+                function ($q) use ($search) {
+
+                    $q->where(
+                        'description',
+                        'like',
+                        '%' . $search . '%'
+                    )
+                    ->orWhere(
+                        'montant',
+                        'like',
+                        '%' . $search . '%'
+                    );
+                }
             );
         }
 
-        /*
-         * Filtre par catégorie.
-         */
-        if ($request->filled('categorie_id')) {
-            $query->where(
-                'categorie_id',
-                $request->categorie_id
-            );
-        }
 
         /*
-         * Filtre par date.
-         */
-        if ($request->filled('date')) {
+        |--------------------------------------------------------------------------
+        | Filtre période
+        |--------------------------------------------------------------------------
+        */
+
+        $periode = $request->input(
+            'periode',
+            'tout'
+        );
+
+
+        if ($periode === 'mois') {
+
+            $query
+                ->whereYear(
+                    'date',
+                    now()->year
+                )
+                ->whereMonth(
+                    'date',
+                    now()->month
+                );
+        }
+
+
+        if ($periode === '3_mois') {
+
             $query->whereDate(
                 'date',
-                $request->date
+                '>=',
+                now()
+                    ->subMonths(2)
+                    ->startOfMonth()
             );
         }
 
-        $transactions = $query
-            ->paginate(15)
-            ->withQueryString();
 
-        $categories = $this
-            ->categoriesDisponibles(
-                $request->user()
+        if ($periode === 'annee') {
+
+            $query->whereYear(
+                'date',
+                now()->year
             );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Catégorie
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('categorie_id')) {
+
+            $query->where(
+                'categorie_id',
+                $request->integer(
+                    'categorie_id'
+                )
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Type transaction
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('type')) {
+
+            $query->where(
+                'type',
+                $request->input('type')
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Résumé dynamique des résultats filtrés
+        |--------------------------------------------------------------------------
+        */
+
+        $transactionsCount =
+            (clone $query)->count();
+
+
+        $totalRevenus =
+            (clone $query)
+                ->where(
+                    'type',
+                    TypeTransaction::REVENU->value
+                )
+                ->sum('montant');
+
+
+        $totalDepenses =
+            (clone $query)
+                ->where(
+                    'type',
+                    TypeTransaction::DEPENSE->value
+                )
+                ->sum('montant');
+
+
+        $balance =
+            (float) $totalRevenus
+            - (float) $totalDepenses;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $transactions =
+            $query
+                ->orderByDesc('date')
+                ->orderByDesc('id')
+                ->paginate(10)
+                ->withQueryString();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Catégories disponibles
+        |--------------------------------------------------------------------------
+        */
+
+        [
+            'globalCategories' =>
+                $globalCategories,
+
+            'personalCategories' =>
+                $personalCategories,
+
+        ] = $this->categoriesFor($user);
+
 
         return view(
             'transactions.index',
             compact(
                 'transactions',
-                'categories'
+                'transactionsCount',
+                'balance',
+                'globalCategories',
+                'personalCategories'
             )
         );
     }
 
+
     /**
-     * Show the form for creating a new resource.
+     * Formulaire d'ajout.
      */
-    public function create(Request $request)
-    {
-        $categories = $this
-            ->categoriesDisponibles(
-                $request->user()
-            );
+    public function create(
+        Request $request
+    ): View {
+
+        [
+            'globalCategories' =>
+                $globalCategories,
+
+            'personalCategories' =>
+                $personalCategories,
+
+        ] = $this->categoriesFor(
+            $request->user()
+        );
+
 
         return view(
             'transactions.create',
-            compact('categories')
+            compact(
+                'globalCategories',
+                'personalCategories'
+            )
         );
     }
 
+
     /**
-     * Store a newly created resource in storage.
+     * Ajouter transaction.
      */
     public function store(
         StoreTransactionRequest $request
-    ) {
-        $data = $request->validated();
+    ): RedirectResponse {
 
-        $request->user()
+        $validated =
+            $request->validated();
+
+
+        /*
+         * Vérifie que la catégorie est :
+         * - globale
+         * OU
+         * - personnelle à cet utilisateur.
+         */
+        $this->ensureCategoryAccessible(
+            $request->user(),
+            (int) $validated['categorie_id']
+        );
+
+
+        $request
+            ->user()
             ->transactions()
-            ->create($data);
+            ->create($validated);
+
 
         return redirect()
             ->route('transactions.index')
@@ -108,59 +293,74 @@ class TransactionController extends Controller
             );
     }
 
-    /**
-     * Display the specified resource.
-    **/
-    
-    /*public function show(string $id)
-    {
-        abort(404);
-    }*/
 
     /**
-     * Show the form for editing the specified resource.
+     * Modifier transaction.
      */
     public function edit(
         Request $request,
         string $id
-    ) {
-        /*
-         * On récupère uniquement une transaction
-         * appartenant à l'utilisateur connecté.
-         */
-        $transaction = $request->user()
-            ->transactions()
-            ->findOrFail($id);
+    ): View {
 
-        $categories = $this
-            ->categoriesDisponibles(
-                $request->user()
-            );
+        $transaction =
+            $request
+                ->user()
+                ->transactions()
+                ->findOrFail($id);
+
+
+        [
+            'globalCategories' =>
+                $globalCategories,
+
+            'personalCategories' =>
+                $personalCategories,
+
+        ] = $this->categoriesFor(
+            $request->user()
+        );
+
 
         return view(
             'transactions.edit',
             compact(
                 'transaction',
-                'categories'
+                'globalCategories',
+                'personalCategories'
             )
         );
     }
 
 
     /**
-     * Update the specified resource in storage.
+     * Enregistrer modification.
      */
     public function update(
         UpdateTransactionRequest $request,
         string $id
-    ) {
-        $transaction = $request->user()
-            ->transactions()
-            ->findOrFail($id);
+    ): RedirectResponse {
+
+        $transaction =
+            $request
+                ->user()
+                ->transactions()
+                ->findOrFail($id);
+
+
+        $validated =
+            $request->validated();
+
+
+        $this->ensureCategoryAccessible(
+            $request->user(),
+            (int) $validated['categorie_id']
+        );
+
 
         $transaction->update(
-            $request->validated()
+            $validated
         );
+
 
         return redirect()
             ->route('transactions.index')
@@ -172,17 +372,22 @@ class TransactionController extends Controller
 
 
     /**
-     * Supprimer une transaction.
+     * Supprimer transaction.
      */
     public function destroy(
         Request $request,
         string $id
-    ) {
-        $transaction = $request->user()
-            ->transactions()
-            ->findOrFail($id);
+    ): RedirectResponse {
+
+        $transaction =
+            $request
+                ->user()
+                ->transactions()
+                ->findOrFail($id);
+
 
         $transaction->delete();
+
 
         return redirect()
             ->route('transactions.index')
@@ -194,48 +399,78 @@ class TransactionController extends Controller
 
 
     /**
-     * Retourne :
-     *
-     * - toutes les catégories globales
-     * - les catégories personnalisées
-     *   appartenant à l'utilisateur
+     * Catégories accessibles à l'utilisateur.
      */
-    private function categoriesDisponibles(
+    private function categoriesFor(
         User $user
-    ) {
-        return Categorie::query()
-            ->where(function ($query) use ($user) {
+    ): array {
 
-                /*
-                 * Catégories globales.
-                 */
-                $query->where(function ($query) {
-                    $query
-                        ->where(
-                            'type',
-                            TypeCategorie::GLOBALE->value
-                        )
-                        ->whereNull('user_id');
-                })
+        $globalCategories =
+            Categorie::query()
+                ->where(
+                    'type',
+                    TypeCategorie::GLOBALE->value
+                )
+                ->orderBy('nom')
+                ->get();
 
-                /*
-                 * OU catégories personnelles
-                 * de l'utilisateur.
-                 */
-                ->orWhere(function ($query) use ($user) {
-                    $query
-                        ->where(
-                            'type',
-                            TypeCategorie::PERSONNALISEE->value
-                        )
-                        ->where(
-                            'user_id',
-                            $user->id
-                        );
-                });
-            })
 
-            ->orderBy('nom')
-            ->get();
+        $personalCategories =
+            $user
+                ->categories()
+                ->where(
+                    'type',
+                    TypeCategorie::PERSONNALISEE->value
+                )
+                ->orderBy('nom')
+                ->get();
+
+
+        return compact(
+            'globalCategories',
+            'personalCategories'
+        );
+    }
+
+
+    /**
+     * Sécurité catégorie.
+     */
+    private function ensureCategoryAccessible(
+        User $user,
+        int $categorieId
+    ): void {
+
+        $globalExists =
+            Categorie::query()
+                ->whereKey($categorieId)
+                ->where(
+                    'type',
+                    TypeCategorie::GLOBALE->value
+                )
+                ->exists();
+
+
+        $personalExists =
+            $user
+                ->categories()
+                ->whereKey($categorieId)
+                ->where(
+                    'type',
+                    TypeCategorie::PERSONNALISEE->value
+                )
+                ->exists();
+
+
+        if (
+            !$globalExists
+            && !$personalExists
+        ) {
+
+            throw ValidationException::withMessages([
+                'categorie_id' =>
+                    'La catégorie sélectionnée n’est pas disponible.',
+            ]);
+        }
     }
 }

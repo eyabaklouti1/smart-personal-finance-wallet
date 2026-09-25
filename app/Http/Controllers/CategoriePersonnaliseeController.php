@@ -7,6 +7,8 @@ use App\Http\Requests\StoreCategoriePersonnaliseeRequest;
 use App\Http\Requests\UpdateCategoriePersonnaliseeRequest;
 
 use Illuminate\Http\Request;
+//Quik Add
+use Illuminate\Http\JsonResponse;
 
 class CategoriePersonnaliseeController extends Controller
 {
@@ -156,4 +158,36 @@ class CategoriePersonnaliseeController extends Controller
                 'Catégorie supprimée avec succès.'
             );
     }
+
+    //Quik Add
+    /**
+ * Créer rapidement une catégorie personnalisée
+ * depuis le formulaire d'une transaction.
+ */
+public function quickStore(
+    StoreCategoriePersonnaliseeRequest $request
+): JsonResponse {
+
+    $categorie = $request
+        ->user()
+        ->categories()
+        ->create([
+            'nom' =>
+                $request->validated('nom'),
+
+            'type' =>
+                TypeCategorie::PERSONNALISEE->value,
+        ]);
+
+
+    return response()->json([
+        'message' =>
+            'Catégorie créée avec succès.',
+
+        'categorie' => [
+            'id' => $categorie->id,
+            'nom' => $categorie->nom,
+        ],
+    ], 201);
+}
 }

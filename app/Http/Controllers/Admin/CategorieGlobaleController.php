@@ -22,7 +22,7 @@ class CategorieGlobaleController extends Controller
             )
             ->whereNull('user_id')
             ->orderBy('nom')
-            ->get();
+            ->paginate(10);
 
         return view(
             'admin.categories.index',

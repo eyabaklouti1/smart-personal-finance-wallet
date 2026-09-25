@@ -1,53 +1,68 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2>
-            Modifier la catégorie personnalisée
-        </h2>
-    </x-slot>
 
-    <div>
-
-        @if ($errors->any())
-            <div>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>
-                            {{ $error }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
-        <form
-            method="POST"
-            action="{{ route(
-                'categories-personnalisees.update',
-                $categorie->id
-            ) }}"
-        >
-            @csrf
-            @method('PUT')
-
-            @include(
-                'categories.personnalisees._form'
-            )
-
-            <button type="submit">
-                Enregistrer
-            </button>
+        <div>
 
             <a
                 href="{{ route(
                     'categories-personnalisees.index'
                 ) }}"
+                class="
+                    text-sm
+                    font-medium
+                    text-primary
+                "
             >
-                Annuler
+                ← Catégories
             </a>
 
-        </form>
+            <h1
+                class="
+                    mt-2
+                    text-xl
+                    font-semibold
+                    text-ink
+                "
+            >
+                Modifier la catégorie
+            </h1>
+
+        </div>
+
+    </x-slot>
+
+
+    <div class="max-w-2xl">
+
+        <section
+            class="
+                app-card
+                p-7
+            "
+        >
+
+            @include(
+                'categories.personnalisees._form',
+                [
+                    'action' =>
+                        route(
+                            'categories-personnalisees.update',
+                            $categorie
+                        ),
+
+                    'method' =>
+                        'PUT',
+
+                    'submitLabel' =>
+                        'Enregistrer',
+
+                    'categorie' =>
+                        $categorie,
+                ]
+            )
+
+        </section>
 
     </div>
 

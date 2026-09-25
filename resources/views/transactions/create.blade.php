@@ -1,45 +1,93 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2>
-            Ajouter une transaction
-        </h2>
+
+        <div>
+
+            <a
+                href="{{ route('transactions.index') }}"
+                class="
+                    text-sm
+                    font-medium
+                    text-primary
+                    hover:underline
+                "
+            >
+                ← Transactions
+            </a>
+
+
+            <h1
+                class="
+                    mt-2
+                    text-xl
+                    font-semibold
+                    text-ink
+                "
+            >
+                Ajouter une transaction
+            </h1>
+
+
+            <p
+                class="
+                    mt-1
+                    text-sm
+                    text-muted
+                "
+            >
+                Enregistre manuellement
+                un revenu ou une dépense.
+            </p>
+
+        </div>
+
     </x-slot>
 
-    <div>
 
-        @if ($errors->any())
-            <div>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>
-                            {{ $error }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    <div class="max-w-3xl">
 
-
-        <form
-            method="POST"
-            action="{{ route('transactions.store') }}"
+        <section
+            class="
+                app-card
+                p-6
+                sm:p-7
+            "
         >
-            @csrf
 
-            @include('transactions._form')
+            <h2
+                class="
+                    text-lg
+                    font-semibold
+                    text-ink
+                "
+            >
+                Détails
+            </h2>
 
-            <div>
-                <button type="submit">
-                    Ajouter
-                </button>
 
-                <a href="{{ route('transactions.index') }}">
-                    Annuler
-                </a>
+            <div class="mt-6">
+
+                @include(
+                    'transactions._form',
+                    [
+                        'action' =>
+                            route('transactions.store'),
+
+                        'method' =>
+                            'POST',
+
+                        'submitLabel' =>
+                            'Enregistrer la transaction',
+
+                        'transaction' =>
+                            null,
+                    ]
+                )
+
             </div>
 
-        </form>
+        </section>
 
     </div>
 

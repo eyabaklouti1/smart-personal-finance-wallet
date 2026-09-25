@@ -1,279 +1,671 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2>
-            Historique des transactions
-        </h2>
-    </x-slot>
 
-    <div>
-
-        {{-- Message succès --}}
-        @if (session('success'))
-            <div>
-                {{ session('success') }}
-            </div>
-        @endif
-
-
-        {{-- Erreurs --}}
-        @if ($errors->any())
-            <div>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>
-                            {{ $error }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
-        {{-- Ajouter --}}
-        <div>
-            <a href="{{ route('transactions.create') }}">
-                Ajouter une transaction
-            </a>
-        </div>
-
-
-        <hr>
-
-
-        {{-- Filtres --}}
-        <h3>
-            Filtrer les transactions
-        </h3>
-
-        <form
-            method="GET"
-            action="{{ route('transactions.index') }}"
+        <div
+            class="
+                flex
+                flex-col
+                gap-4
+                sm:flex-row
+                sm:items-center
+                sm:justify-between
+            "
         >
 
-            {{-- Type --}}
             <div>
-                <label for="type">
-                    Type
-                </label>
 
-                <select
-                    name="type"
-                    id="type"
+                <h1
+                    class="
+                        text-xl
+                        font-semibold
+                        text-ink
+                    "
                 >
-                    <option value="">
-                        Tous
-                    </option>
+                    Transactions
+                </h1>
 
-                    <option
-                        value="revenu"
-                        @selected(
-                            request('type')
-                            === 'revenu'
-                        )
+                <p
+                    class="
+                        mt-1
+                        text-sm
+                        text-muted
+                    "
+                >
+                    {{ $transactionsCount }}
+                    opération{{ $transactionsCount > 1 ? 's' : '' }}
+
+                    · Solde filtré
+
+                    <span
+                        @class([
+                            'font-medium',
+                            'text-primary' => $balance >= 0,
+                            'text-danger' => $balance < 0,
+                        ])
                     >
-                        Revenu
-                    </option>
+                        {{ $balance >= 0 ? '+' : '' }}
 
-                    <option
-                        value="depense"
-                        @selected(
-                            request('type')
-                            === 'depense'
-                        )
-                    >
-                        Dépense
-                    </option>
-                </select>
+                        {{ number_format(
+                            $balance,
+                            3,
+                            ',',
+                            ' '
+                        ) }}
+
+                        DT
+                    </span>
+                </p>
+
             </div>
 
 
-            {{-- Catégorie --}}
-            <div>
-                <label for="categorie_id">
-                    Catégorie
-                </label>
-
-                <select
-                    name="categorie_id"
-                    id="categorie_id"
-                >
-                    <option value="">
-                        Toutes les catégories
-                    </option>
-
-                    @foreach ($categories as $categorie)
-
-                        <option
-                            value="{{ $categorie->id }}"
-                            @selected(
-                                request('categorie_id')
-                                == $categorie->id
-                            )
-                        >
-                            {{ $categorie->nom }}
-                        </option>
-
-                    @endforeach
-                </select>
-            </div>
-
-
-            {{-- Date --}}
-            <div>
-                <label for="date">
-                    Date
-                </label>
-
-                <input
-                    type="date"
-                    name="date"
-                    id="date"
-                    value="{{ request('date') }}"
-                >
-            </div>
-
-
-            <button type="submit">
-                Filtrer
-            </button>
-
-
-            <a href="{{ route('transactions.index') }}">
-                Réinitialiser
+            <a
+                href="{{ route('transactions.create') }}"
+                class="btn-primary"
+            >
+                + Ajouter une transaction
             </a>
 
-        </form>
+        </div>
+
+    </x-slot>
 
 
-        <hr>
+
+    <div class="space-y-6">
+
+        <x-flash-messages />
 
 
-        {{-- Tableau --}}
-        @if ($transactions->count() > 0)
+        {{-- ===================================================== --}}
+        {{-- FILTRES --}}
+        {{-- ===================================================== --}}
 
-            <table border="1">
+        <section
+            class="
+                app-card
+                p-5
+            "
+        >
 
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Catégorie</th>
-                        <th>Description</th>
-                        <th>Montant</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-
-                <tbody>
-
-                    @foreach ($transactions as $transaction)
-
-                        <tr>
-
-                            <td>
-                                {{ $transaction
-                                    ->date
-                                    ->format('d/m/Y') }}
-                            </td>
+            <form
+                method="GET"
+                action="{{ route('transactions.index') }}"
+                class="
+                    grid
+                    gap-4
+                    md:grid-cols-2
+                    xl:grid-cols-5
+                "
+            >
 
 
-                            <td>
-                                @if (
-                                    $transaction
-                                        ->type
-                                        ->value
-                                    === 'revenu'
+                {{-- Recherche --}}
+                <div>
+
+                    <label
+                        for="q"
+                        class="app-label"
+                    >
+                        Rechercher
+                    </label>
+
+                    <input
+                        id="q"
+                        name="q"
+                        type="text"
+                        value="{{ request('q') }}"
+                        placeholder="Description, montant..."
+                        class="app-input"
+                    >
+
+                </div>
+
+
+
+                {{-- Période --}}
+                <div>
+
+                    <label
+                        for="periode"
+                        class="app-label"
+                    >
+                        Période
+                    </label>
+
+                    <select
+                        id="periode"
+                        name="periode"
+                        class="app-input"
+                    >
+
+                        <option
+                            value="tout"
+                            @selected(
+                                request('periode', 'tout')
+                                === 'tout'
+                            )
+                        >
+                            Toutes les périodes
+                        </option>
+
+                        <option
+                            value="mois"
+                            @selected(
+                                request('periode')
+                                === 'mois'
+                            )
+                        >
+                            Ce mois
+                        </option>
+
+                        <option
+                            value="3_mois"
+                            @selected(
+                                request('periode')
+                                === '3_mois'
+                            )
+                        >
+                            3 derniers mois
+                        </option>
+
+                        <option
+                            value="annee"
+                            @selected(
+                                request('periode')
+                                === 'annee'
+                            )
+                        >
+                            Cette année
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                {{-- Catégorie --}}
+                <div>
+
+                    <label
+                        for="categorie_id"
+                        class="app-label"
+                    >
+                        Catégorie
+                    </label>
+
+                    <select
+                        id="categorie_id"
+                        name="categorie_id"
+                        class="app-input"
+                    >
+
+                        <option value="">
+                            Toutes
+                        </option>
+
+
+                        @if ($globalCategories->isNotEmpty())
+
+                            <optgroup label="Globales">
+
+                                @foreach (
+                                    $globalCategories
+                                    as $categorie
                                 )
-                                    Revenu
-                                @else
-                                    Dépense
-                                @endif
-                            </td>
 
-
-                            <td>
-                                {{ $transaction
-                                    ->categorie
-                                    ->nom }}
-                            </td>
-
-
-                            <td>
-                                {{ $transaction
-                                    ->description ?? '-' }}
-                            </td>
-
-
-                            <td>
-                                {{ number_format(
-                                    $transaction->montant,
-                                    2,
-                                    ',',
-                                    ' '
-                                ) }}
-                            </td>
-
-
-                            <td>
-
-                                <a
-                                    href="{{ route(
-                                        'transactions.edit',
-                                        $transaction->id
-                                    ) }}"
-                                >
-                                    Modifier
-                                </a>
-
-
-                                <form
-                                    method="POST"
-                                    action="{{ route(
-                                        'transactions.destroy',
-                                        $transaction->id
-                                    ) }}"
-                                    style="display:inline;"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        type="submit"
-                                        onclick="
-                                            return confirm(
-                                                'Voulez-vous vraiment supprimer cette transaction ?'
+                                    <option
+                                        value="{{ $categorie->id }}"
+                                        @selected(
+                                            (string) request(
+                                                'categorie_id'
                                             )
+                                            ===
+                                            (string) $categorie->id
+                                        )
+                                    >
+                                        {{ $categorie->nom }}
+                                    </option>
+
+                                @endforeach
+
+                            </optgroup>
+
+                        @endif
+
+
+                        @if ($personalCategories->isNotEmpty())
+
+                            <optgroup label="Personnelles">
+
+                                @foreach (
+                                    $personalCategories
+                                    as $categorie
+                                )
+
+                                    <option
+                                        value="{{ $categorie->id }}"
+                                        @selected(
+                                            (string) request(
+                                                'categorie_id'
+                                            )
+                                            ===
+                                            (string) $categorie->id
+                                        )
+                                    >
+                                        {{ $categorie->nom }}
+                                    </option>
+
+                                @endforeach
+
+                            </optgroup>
+
+                        @endif
+
+                    </select>
+
+                </div>
+
+
+
+                {{-- Type --}}
+                <div>
+
+                    <label
+                        for="type"
+                        class="app-label"
+                    >
+                        Type
+                    </label>
+
+                    <select
+                        id="type"
+                        name="type"
+                        class="app-input"
+                    >
+
+                        <option value="">
+                            Tous
+                        </option>
+
+                        <option
+                            value="{{ \App\Enums\TypeTransaction::DEPENSE->value }}"
+                            @selected(
+                                request('type')
+                                ===
+                                \App\Enums\TypeTransaction::DEPENSE->value
+                            )
+                        >
+                            Dépense
+                        </option>
+
+                        <option
+                            value="{{ \App\Enums\TypeTransaction::REVENU->value }}"
+                            @selected(
+                                request('type')
+                                ===
+                                \App\Enums\TypeTransaction::REVENU->value
+                            )
+                        >
+                            Revenu
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                {{-- Actions --}}
+                <div
+                    class="
+                        flex
+                        items-end
+                        gap-2
+                    "
+                >
+
+                    <button
+                        type="submit"
+                        class="
+                            btn-primary
+                            flex-1
+                        "
+                    >
+                        Filtrer
+                    </button>
+
+
+                    <a
+                        href="{{ route('transactions.index') }}"
+                        class="btn-glass"
+                    >
+                        Réinitialiser
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+
+        {{-- ===================================================== --}}
+        {{-- TABLEAU --}}
+        {{-- ===================================================== --}}
+
+        <section
+            class="
+                app-card
+                overflow-hidden
+            "
+        >
+
+            @if ($transactions->isEmpty())
+
+                <div
+                    class="
+                        p-12
+                        text-center
+                    "
+                >
+
+                    <p
+                        class="
+                            text-lg
+                            font-semibold
+                            text-ink
+                        "
+                    >
+                        Aucune transaction trouvée
+                    </p>
+
+                    <p
+                        class="
+                            mt-2
+                            text-sm
+                            text-muted
+                        "
+                    >
+                        Modifie les filtres ou ajoute
+                        une nouvelle transaction.
+                    </p>
+
+                    <a
+                        href="{{ route('transactions.create') }}"
+                        class="
+                            btn-primary
+                            mt-6
+                        "
+                    >
+                        Ajouter une transaction
+                    </a>
+
+                </div>
+
+            @else
+
+                <div class="overflow-x-auto">
+
+                    <table
+                        class="
+                            min-w-full
+                            text-sm
+                        "
+                    >
+
+                        <thead
+                            class="
+                                border-b
+                                border-line/70
+                                bg-white/40
+                                text-left
+                                text-muted
+                            "
+                        >
+
+                            <tr>
+
+                                <th class="px-6 py-4 font-medium">
+                                    Date
+                                </th>
+
+                                <th class="px-6 py-4 font-medium">
+                                    Description
+                                </th>
+
+                                <th class="px-6 py-4 font-medium">
+                                    Catégorie
+                                </th>
+
+                                <th class="px-6 py-4 font-medium">
+                                    Type
+                                </th>
+
+                                <th
+                                    class="
+                                        px-6
+                                        py-4
+                                        text-right
+                                        font-medium
+                                    "
+                                >
+                                    Montant
+                                </th>
+
+                                <th
+                                    class="
+                                        px-6
+                                        py-4
+                                        text-right
+                                        font-medium
+                                    "
+                                >
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach ($transactions as $transaction)
+
+                                @php
+
+                                    $type =
+                                        $transaction->type
+                                        instanceof \BackedEnum
+                                            ? $transaction->type->value
+                                            : $transaction->type;
+
+                                    $isRevenu =
+                                        $type
+                                        ===
+                                        \App\Enums\TypeTransaction::REVENU->value;
+
+                                @endphp
+
+
+                                <tr
+                                    class="
+                                        border-b
+                                        border-line/50
+                                        transition
+                                        last:border-0
+                                        hover:bg-white/35
+                                    "
+                                >
+
+                                    <td
+                                        class="
+                                            whitespace-nowrap
+                                            px-6
+                                            py-4
+                                            text-muted
                                         "
                                     >
-                                        Supprimer
-                                    </button>
-
-                                </form>
-
-                            </td>
-
-                        </tr>
-
-                    @endforeach
-
-                </tbody>
-
-            </table>
+                                        {{
+                                            $transaction->date
+                                            instanceof \Carbon\CarbonInterface
+                                                ? $transaction->date
+                                                    ->format('d/m/Y')
+                                                : $transaction->date
+                                        }}
+                                    </td>
 
 
-            <div>
-                {{ $transactions->links() }}
-            </div>
+                                    <td
+                                        class="
+                                            px-6
+                                            py-4
+                                            font-medium
+                                            text-ink
+                                        "
+                                    >
+                                        {{
+                                            $transaction->description
+                                            ?: 'Sans description'
+                                        }}
+                                    </td>
 
-        @else
 
-            <p>
-                Aucune transaction trouvée.
-            </p>
+                                    <td class="px-6 py-4">
 
-        @endif
+                                        <span
+                                            class="
+                                                inline-flex
+                                                rounded-full
+                                                bg-primary-soft
+                                                px-3
+                                                py-1
+                                                text-xs
+                                                font-medium
+                                                text-primary
+                                            "
+                                        >
+                                            {{
+                                                $transaction
+                                                    ->categorie
+                                                    ?->nom
+                                                ?? 'Sans catégorie'
+                                            }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td class="px-6 py-4">
+
+                                        @if ($isRevenu)
+
+                                            <span
+                                                class="
+                                                    text-sm
+                                                    font-medium
+                                                    text-primary
+                                                "
+                                            >
+                                                Revenu
+                                            </span>
+
+                                        @else
+
+                                            <span
+                                                class="
+                                                    text-sm
+                                                    font-medium
+                                                    text-danger
+                                                "
+                                            >
+                                                Dépense
+                                            </span>
+
+                                        @endif
+
+                                    </td>
+
+
+                                    <td
+                                        @class([
+                                            'whitespace-nowrap px-6 py-4 text-right font-semibold tabular-nums',
+                                            'text-primary' => $isRevenu,
+                                            'text-danger' => !$isRevenu,
+                                        ])
+                                    >
+
+                                        {{ $isRevenu ? '+' : '-' }}
+
+                                        {{
+                                            number_format(
+                                                (float) $transaction->montant,
+                                                3,
+                                                ',',
+                                                ' '
+                                            )
+                                        }}
+
+                                        DT
+
+                                    </td>
+
+
+                                    <td
+                                        class="
+                                            whitespace-nowrap
+                                            px-6
+                                            py-4
+                                            text-right
+                                        "
+                                    >
+
+                                        <a
+                                            href="{{ route(
+                                                'transactions.edit',
+                                                $transaction
+                                            ) }}"
+                                            class="
+                                                text-sm
+                                                font-medium
+                                                text-primary
+                                                hover:underline
+                                            "
+                                        >
+                                            Modifier
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div
+                    class="
+                        border-t
+                        border-line/60
+                        px-6
+                        py-4
+                    "
+                >
+                    {{ $transactions->links() }}
+                </div>
+
+            @endif
+
+        </section>
 
     </div>
 

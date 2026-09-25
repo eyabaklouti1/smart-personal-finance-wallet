@@ -1,4 +1,4 @@
-@php
+<?php
 
     $user = Auth::user();
 
@@ -32,9 +32,11 @@
             ],
 
             [
+                
                 'label' => 'Catégories globales',
-                'route' => 'admin.categories.index',
-                'active' => 'admin.categories.*',
+                'route' => 'admin.categories-globales.index',
+                'active' => 'admin.categories-globales.*',
+
             ],
 
             /*
@@ -96,7 +98,7 @@
         ];
     }
 
-@endphp
+?>
 
 
 

@@ -1,123 +1,254 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2>
-            Gestion des catégories globales
-        </h2>
-    </x-slot>
 
-    <div>
+        <div
+            class="
+                flex
+                flex-col
+                gap-4
+                sm:flex-row
+                sm:items-center
+                sm:justify-between
+            "
+        >
 
-        @if (session('success'))
             <div>
-                {{ session('success') }}
+
+                <h1
+                    class="
+                        text-xl
+                        font-semibold
+                        text-ink
+                    "
+                >
+                    Gestion des catégories globales
+                </h1>
+
+                <p
+                    class="
+                        mt-1
+                        text-sm
+                        text-muted
+                    "
+                >
+                    {{ $categories->total() }}
+                    catégorie(s) disponible(s)
+                    pour tous les utilisateurs
+                </p>
+
             </div>
-        @endif
 
 
-        @if ($errors->any())
-            <div>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>
-                            {{ $error }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
-        <div>
             <a
-                href="{{ route(
-                    'admin.categories-globales.create'
-                ) }}"
+                href="{{ route('admin.categories-globales.create') }}"
+                class="btn-primary"
             >
-                Ajouter une catégorie globale
+                + Ajouter une catégorie
             </a>
+
         </div>
 
-
-        <hr>
-
-
-        @if ($categories->count() > 0)
-
-            <table border="1">
-
-                <thead>
-                    <tr>
-                        <th>Nom</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+    </x-slot>
 
 
-                <tbody>
 
-                    @foreach ($categories as $categorie)
+    <div class="space-y-6">
+
+        <x-flash-messages />
+
+
+        
+
+
+
+        <section
+            class="
+                app-card
+                overflow-hidden
+            "
+        >
+
+            <div class="overflow-x-auto">
+
+                <table
+                    class="
+                        min-w-full
+                        text-sm
+                    "
+                >
+
+                    <thead
+                        class="
+                            border-b
+                            border-line/60
+                            bg-white/40
+                            text-left
+                            text-muted
+                        "
+                    >
 
                         <tr>
 
-                            <td>
-                                {{ $categorie->nom }}
-                            </td>
+                            <th class="px-6 py-4 font-medium">
+                                Nom
+                            </th>
+
+                            <th class="px-6 py-4 font-medium">
+                                Utilisation
+                            </th>
+
+                            <th
+                                class="
+                                    px-6
+                                    py-4
+                                    text-right
+                                    font-medium
+                                "
+                            >
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
 
 
-                            <td>
+                    <tbody>
 
-                                <a
-                                    href="{{ route(
-                                        'admin.categories-globales.edit',
-                                        $categorie->id
-                                    ) }}"
+                        @forelse ($categories as $categorie)
+
+                            <tr
+                                class="
+                                    border-b
+                                    border-line/50
+                                    last:border-0
+                                "
+                            >
+
+                                <td
+                                    class="
+                                        px-6
+                                        py-4
+                                        font-medium
+                                        text-ink
+                                    "
                                 >
-                                    Modifier
-                                </a>
+                                    {{ $categorie->nom }}
+                                </td>
 
 
-                                <form
-                                    method="POST"
-                                    action="{{ route(
+                                <td
+                                    class="
+                                        px-6
+                                        py-4
+                                        text-muted
+                                    "
+                                >
+                                    {{
+                                        $categorie
+                                            ->transactions_count
+                                    }}
+
+                                    transaction(s)
+                                </td>
+
+
+                                <td
+                                    class="
+                                        whitespace-nowrap
+                                        px-6
+                                        py-4
+                                        text-right
+                                    "
+                                >
+
+                                    <a
+                                        href="{{ route('admin.categories-globales.edit',$categorie) }}"
+                                        class="
+                                            font-medium
+                                            text-primary
+                                            hover:underline
+                                        "
+                                    >
+                                        Modifier
+                                    </a>
+
+
+                                    <form
+                                        method="POST"
+                                        action="{{ route(
                                         'admin.categories-globales.destroy',
-                                        $categorie->id
-                                    ) }}"
-                                    style="display:inline;"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button
-                                        type="submit"
-                                        onclick="
+                                        $categorie
+                                    )}}"
+                                        class="ml-3 inline"
+                                        onsubmit="
                                             return confirm(
                                                 'Supprimer cette catégorie globale ?'
                                             )
                                         "
                                     >
-                                        Supprimer
-                                    </button>
 
-                                </form>
+                                        @csrf
+                                        @method('DELETE')
 
-                            </td>
 
-                        </tr>
+                                        <button
+                                            type="submit"
+                                            class="
+                                                font-medium
+                                                text-danger
+                                                hover:underline
+                                            "
+                                        >
+                                            Supprimer
+                                        </button>
 
-                    @endforeach
+                                    </form>
 
-                </tbody>
+                                </td>
 
-            </table>
+                            </tr>
 
-        @else
+                        @empty
 
-            <p>
-                Aucune catégorie globale.
-            </p>
+                            <tr>
 
-        @endif
+                                <td
+                                    colspan="3"
+                                    class="
+                                        px-6
+                                        py-12
+                                        text-center
+                                        text-muted
+                                    "
+                                >
+                                    Aucune catégorie trouvée.
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div
+                class="
+                    border-t
+                    border-line/60
+                    px-6
+                    py-4
+                "
+            >
+                {{ $categories->links() }}
+            </div>
+
+        </section>
 
     </div>
 

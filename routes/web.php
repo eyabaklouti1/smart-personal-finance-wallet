@@ -51,7 +51,15 @@ Route::middleware([
         CategoriePersonnaliseeController::class
     )->except(['show']);
 
+
+    Route::post(
+    '/categories-personnalisees/quick-store',
+    [CategoriePersonnaliseeController::class, 'quickStore']
+)->name('categories-personnalisees.quick-store');
+
 });
+
+
 
 //Les transactions
 Route::middleware([

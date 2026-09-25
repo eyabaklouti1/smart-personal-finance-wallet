@@ -1,51 +1,58 @@
 <x-app-layout>
 
     <x-slot name="header">
-        <h2>
-            Ajouter une catégorie globale
-        </h2>
-    </x-slot>
 
-    <div>
-
-        @if ($errors->any())
-            <div>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>
-                            {{ $error }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
-        <form
-            method="POST"
-            action="{{ route(
-                'admin.categories-globales.store'
-            ) }}"
-        >
-            @csrf
-
-            @include(
-                'admin.categories._form'
-            )
-
-            <button type="submit">
-                Ajouter
-            </button>
+        <div>
 
             <a
-                href="{{ route(
-                    'admin.categories-globales.index'
-                ) }}"
+                href="{{route('admin.categories-globales.index') }}"
+                class="
+                    text-sm
+                    font-medium
+                    text-primary
+                "
             >
-                Annuler
+                ← Catégories globales
             </a>
 
-        </form>
+            <h1
+                class="
+                    mt-2
+                    text-xl
+                    font-semibold
+                    text-ink
+                "
+            >
+                Ajouter une catégorie globale
+            </h1>
+
+        </div>
+
+    </x-slot>
+
+
+    <div class="max-w-2xl">
+
+        <section class="app-card p-7">
+
+            @include(
+                'admin.categories._form',
+                [
+                    'action' =>
+                        route('admin.categories-globales.store') ,
+
+                    'method' =>
+                        'POST',
+
+                    'submitLabel' =>
+                        'Ajouter la catégorie',
+
+                    'categorie' =>
+                        null,
+                ]
+            )
+
+        </section>
 
     </div>
 

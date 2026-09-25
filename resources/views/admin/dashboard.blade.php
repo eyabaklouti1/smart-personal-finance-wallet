@@ -441,14 +441,14 @@
 
                 @if (
                     Route::has(
-                        'admin.categories.index'
+                        'admin.categories-globales.index'
                     )
                 )
 
                     <a
                         href="{{ route(
-                            'admin.categories.index'
-                        ) }}"
+    'admin.categories-globales.index'
+) }}"
                         class="
                             btn-primary
                             mt-6
