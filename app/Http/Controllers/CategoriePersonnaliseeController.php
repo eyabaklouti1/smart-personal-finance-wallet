@@ -136,7 +136,7 @@ class CategoriePersonnaliseeController extends Controller
          * On interdit la suppression si la catégorie
          * est déjà utilisée par une transaction.
          */
-        if ($categorie->transactions()->exists()) {
+        if ($categorie->transactions()->withTrashed()->exists()) {
             return redirect()
                 ->route(
                     'categories-personnalisees.index'
