@@ -59,12 +59,14 @@ class RegisteredUserController extends Controller
             'revenu_mensuel' => [
                 'required',
                 'numeric',
+                'decimal:0,3',
                 'min:0',
             ],
 
             'solde' => [
                 'required',
                 'numeric',
+                'decimal:0,3',
                 'min:0',
             ],
 

@@ -45,13 +45,13 @@ class ProfileUpdateRequest extends FormRequest
             $rules['revenu_mensuel'] = [
                 'required',
                 'numeric',
+                'decimal:0,3',
                 'min:0',
             ];
 
             $rules['solde'] = [
-                'required',
-                'numeric',
-                'min:0',
+                'prohibited', //solde  → non modifiable depuis le profil
+
             ];
         } else {
 

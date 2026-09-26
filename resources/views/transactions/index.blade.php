@@ -44,8 +44,7 @@
                         'text-danger' => !$balanceIsPositive,
                     ])
                     >
-                        {{ $balanceIsPositive >= 0 ? '+' : '' }}
-
+                        {{ $balanceIsPositive ? '+' : '' }}
                         {{ number_format(
                             $balance,
                             3,

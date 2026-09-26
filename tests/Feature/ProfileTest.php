@@ -39,7 +39,7 @@ class ProfileTest extends TestCase
                 'prenom' => 'Nom',
                 'email' => 'nouveau@example.com',
                 'revenu_mensuel' => 3000,
-                'solde' => 750,
+                
             ]);
 
         $response->assertSessionHasNoErrors();
@@ -69,7 +69,7 @@ class ProfileTest extends TestCase
         );
 
         $this->assertSame(
-            '750.000',
+            '500.000',
             $user->solde
         );
 
