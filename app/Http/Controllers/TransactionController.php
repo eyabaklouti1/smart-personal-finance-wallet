@@ -13,9 +13,20 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Brick\Math\BigDecimal;
+//sprint2 correction n4
+use App\Services\FinancialOverviewService;
+use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
 {
+
+
+    public function __construct(
+        private readonly FinancialOverviewService
+            $financialOverviewService
+    ) {
+
+    }
     /**
      * Historique des transactions.
      */
@@ -277,41 +288,82 @@ class TransactionController extends Controller
 
 
     /**
-     * Ajouter transaction.
-     */
-    public function store(
-        StoreTransactionRequest $request
-    ): RedirectResponse {
+ * Ajouter transaction.
+ */
+public function store(
+    StoreTransactionRequest $request
+): RedirectResponse {
 
-        $validated =
-            $request->validated();
-
-
-        /*
-         * Vérifie que la catégorie est :
-         * - globale
-         * OU
-         * - personnelle à cet utilisateur.
-         */
-        $this->ensureCategoryAccessible(
-            $request->user(),
-            (int) $validated['categorie_id']
-        );
+    $validated =
+        $request->validated();
 
 
-        $request
-            ->user()
-            ->transactions()
-            ->create($validated);
+    DB::transaction(
+        function () use (
+            $request,
+            $validated
+        ) {
+
+            /*
+             * On verrouille l'utilisateur
+             * pendant l'opération.
+             *
+             * Cela évite deux dépenses
+             * simultanées basées sur
+             * le même ancien solde.
+             */
+            $user = User::query()
+                ->whereKey(
+                    $request->user()->id
+                )
+                ->lockForUpdate()
+                ->firstOrFail();
 
 
-        return redirect()
-            ->route('transactions.index')
-            ->with(
-                'success',
-                'Transaction ajoutée avec succès.'
+            /*
+             * Vérification de sécurité
+             * de la catégorie.
+             */
+            $this->ensureCategoryAccessible(
+                $user,
+                (int) $validated[
+                    'categorie_id'
+                ]
             );
-    }
+
+
+            /*
+             * Vérification financière.
+             */
+            $this
+                ->financialOverviewService
+                ->ensureCanCreate(
+                    $user,
+                    $validated['type'],
+                    (string) $validated['montant']
+                );
+
+
+            /*
+             * Création seulement si
+             * toutes les validations passent.
+             */
+            $user
+                ->transactions()
+                ->create(
+                    $validated
+                );
+        }
+    );
+
+
+    return redirect()
+        ->route('transactions.index')
+        ->with(
+            'success',
+            'Transaction ajoutée avec succès.'
+        );
+}
 
 
     /**
@@ -352,70 +404,154 @@ class TransactionController extends Controller
     }
 
 
-    /**
-     * Enregistrer modification.
-     */
-    public function update(
-        UpdateTransactionRequest $request,
-        string $id
-    ): RedirectResponse {
+   /**
+ * Enregistrer modification.
+ */
+public function update(
+    UpdateTransactionRequest $request,
+    string $id
+): RedirectResponse {
 
-        $transaction =
-            $request
-                ->user()
-                ->transactions()
-                ->findOrFail($id);
+    $validated =
+        $request->validated();
 
 
-        $validated =
-            $request->validated();
+    DB::transaction(
+        function () use (
+            $request,
+            $validated,
+            $id
+        ) {
+
+            /*
+             * Verrouillage de l'utilisateur.
+             */
+            $user = User::query()
+                ->whereKey(
+                    $request->user()->id
+                )
+                ->lockForUpdate()
+                ->firstOrFail();
 
 
-        $this->ensureCategoryAccessible(
-            $request->user(),
-            (int) $validated['categorie_id']
-        );
+            /*
+             * Important :
+             * on cherche toujours la transaction
+             * depuis les transactions du user.
+             */
+            $transaction =
+                $user
+                    ->transactions()
+                    ->findOrFail($id);
 
 
-        $transaction->update(
-            $validated
-        );
-
-
-        return redirect()
-            ->route('transactions.index')
-            ->with(
-                'success',
-                'Transaction modifiée avec succès.'
+            /*
+             * Vérification catégorie.
+             */
+            $this->ensureCategoryAccessible(
+                $user,
+                (int) $validated[
+                    'categorie_id'
+                ]
             );
-    }
 
+
+            /*
+             * Vérification financière
+             * AVANT modification.
+             */
+            $this
+                ->financialOverviewService
+                ->ensureCanUpdate(
+                    $user,
+                    $transaction,
+                    $validated['type'],
+                    (string) $validated['montant']
+                );
+
+
+            /*
+             * Modification seulement si
+             * le futur solde reste valide.
+             */
+            $transaction->update(
+                $validated
+            );
+        }
+    );
+
+
+    return redirect()
+        ->route('transactions.index')
+        ->with(
+            'success',
+            'Transaction modifiée avec succès.'
+        );
+}
 
     /**
-     * Supprimer transaction.
-     */
-    public function destroy(
-        Request $request,
-        string $id
-    ): RedirectResponse {
+ * Supprimer transaction.
+ */
+public function destroy(
+    Request $request,
+    string $id
+): RedirectResponse {
 
-        $transaction =
-            $request
-                ->user()
-                ->transactions()
-                ->findOrFail($id);
+    DB::transaction(
+        function () use (
+            $request,
+            $id
+        ) {
+
+            /*
+             * Verrouillage utilisateur.
+             */
+            $user = User::query()
+                ->whereKey(
+                    $request->user()->id
+                )
+                ->lockForUpdate()
+                ->firstOrFail();
 
 
-        $transaction->delete();
+            /*
+             * La transaction doit appartenir
+             * à l'utilisateur connecté.
+             */
+            $transaction =
+                $user
+                    ->transactions()
+                    ->findOrFail($id);
 
 
-        return redirect()
-            ->route('transactions.index')
-            ->with(
-                'success',
-                'Transaction supprimée avec succès.'
-            );
-    }
+            /*
+             * Vérification financière AVANT
+             * suppression.
+             */
+            $this
+                ->financialOverviewService
+                ->ensureCanDelete(
+                    $user,
+                    $transaction
+                );
+
+
+            /*
+             * Suppression seulement si
+             * le solde reste cohérent.
+             */
+            $transaction->delete();
+        }
+    );
+
+
+    return redirect()
+        ->route('transactions.index')
+        ->with(
+            'success',
+            'Transaction supprimée avec succès.'
+        );
+}
 
 
     /**

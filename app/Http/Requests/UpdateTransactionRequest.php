@@ -21,6 +21,7 @@ class UpdateTransactionRequest extends FormRequest
             'montant' => [
                 'required',
                 'numeric',
+                'decimal:0,3',
                 'gt:0',
             ],
 
@@ -71,4 +72,11 @@ class UpdateTransactionRequest extends FormRequest
             ],
         ];
     }
+    public function messages(): array
+{
+    return [
+        'montant.decimal' =>
+            'Le montant ne peut pas contenir plus de 3 décimales.',
+    ];
+}
 }
