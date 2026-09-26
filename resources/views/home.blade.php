@@ -868,7 +868,7 @@
                                     >
                                         {{ number_format(
                                             $overview['solde'],
-                                            2,
+                                            3,
                                             ',',
                                             ' '
                                         ) }}
@@ -930,7 +930,7 @@
                                             +
                                             {{ number_format(
                                                 $overview['revenus'],
-                                                2,
+                                                3,
                                                 ',',
                                                 ' '
                                             ) }}
@@ -978,7 +978,7 @@
                                             -
                                             {{ number_format(
                                                 $overview['depenses'],
-                                                2,
+                                                3,
                                                 ',',
                                                 ' '
                                             ) }}

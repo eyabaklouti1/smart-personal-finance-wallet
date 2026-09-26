@@ -41,9 +41,9 @@ class User extends Authenticatable
 
             'role' => RoleEnum::class,
 
-            'revenu_mensuel' => 'decimal:2',
+            'revenu_mensuel' => 'decimal:3',
 
-            'solde' => 'decimal:2',
+            'solde' => 'decimal:3',
         ];
     }
 

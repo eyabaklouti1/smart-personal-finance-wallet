@@ -64,7 +64,7 @@ class ProfileTest extends TestCase
         );
 
         $this->assertSame(
-            '3000.00',
+            '3000.000',
             $user->revenu_mensuel
         );
 

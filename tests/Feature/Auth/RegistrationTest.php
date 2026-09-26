@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Enums\RoleEnum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Models\User;
 
 class RegistrationTest extends TestCase
 {
@@ -93,4 +94,61 @@ class RegistrationTest extends TestCase
             'role' => RoleEnum::ADMINISTRATEUR->value,
         ]);
     }
+        //correction sprint 2
+    public function test_financial_values_keep_three_decimals(): void
+{
+    $response = $this->post(
+        '/register',
+        [
+            'nom' =>
+                'Test',
+
+            'prenom' =>
+                'Precision',
+
+            'email' =>
+                'precision@example.com',
+
+            'revenu_mensuel' =>
+                '2500.125',
+
+            'solde' =>
+                '1000.375',
+
+            'password' =>
+                'password',
+
+            'password_confirmation' =>
+                'password',
+        ]
+    );
+
+
+    $response->assertRedirect(
+        route(
+            'dashboard',
+            absolute: false
+        )
+    );
+
+
+    $user =
+        User::where(
+            'email',
+            'precision@example.com'
+        )
+        ->firstOrFail();
+
+
+    $this->assertSame(
+        '2500.125',
+        $user->revenu_mensuel
+    );
+
+
+    $this->assertSame(
+        '1000.375',
+        $user->solde
+    );
+}
 }
