@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\TypeTransaction;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 
 class FinancialOverviewService
 {
@@ -94,29 +95,70 @@ class FinancialOverviewService
 
         /*
         |--------------------------------------------------------------------------
+        | Conversion en décimaux exacts
+        |--------------------------------------------------------------------------
+        */
+
+        $soldeReference =
+            $this->money(
+                $user->solde ?? '0'
+            );
+
+
+        $revenusTotal =
+            $this->money(
+                $totalRevenus
+            );
+
+
+        $depensesTotal =
+            $this->money(
+                $totalDepenses
+            );
+
+
+        /*
+        |--------------------------------------------------------------------------
         | Solde disponible
         |--------------------------------------------------------------------------
         |
-        | users.solde représente actuellement
-        | le solde initial saisi par l'utilisateur.
+        | users.solde représente le montant
+        | de référence saisi à l'inscription.
+        |
+        | Le solde disponible est calculé
+        | dynamiquement :
+        |
+        | solde
+        | + revenus
+        | - dépenses
         |
         */
 
         $soldeDisponible =
-            (float) ($user->solde ?? 0)
-            + (float) $totalRevenus
-            - (float) $totalDepenses;
+            $soldeReference
+                ->plus($revenusTotal)
+                ->minus($depensesTotal)
+                ->toScale(3);
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | Résultat
+        |--------------------------------------------------------------------------
+        */
 
         return [
+
             'solde' =>
-                $soldeDisponible,
+                (string) $soldeDisponible,
 
             'revenus' =>
-                (float) $revenusMois,
+                (string) $this
+                    ->money($revenusMois),
 
             'depenses' =>
-                (float) $depensesMois,
+                (string) $this
+                    ->money($depensesMois),
 
             'mois' =>
                 ucfirst(
@@ -125,5 +167,19 @@ class FinancialOverviewService
                         ->translatedFormat('F Y')
                 ),
         ];
+    }
+
+
+    /**
+     * Convertit une valeur monétaire
+     * en nombre décimal exact à 3 décimales.
+     */
+    private function money(
+        mixed $value
+    ): BigDecimal {
+
+        return BigDecimal::of(
+            (string) ($value ?? '0')
+        )->toScale(3);
     }
 }

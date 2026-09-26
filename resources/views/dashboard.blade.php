@@ -498,7 +498,7 @@
                             {{ $isRevenu ? '+' : '-' }}
 
                             {{ number_format(
-                                (float) $transaction->montant,
+                                $transaction->montant,
                                 3,
                                 ',',
                                 ' '

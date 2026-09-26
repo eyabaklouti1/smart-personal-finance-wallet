@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Brick\Math\BigDecimal;
 
 class TransactionController extends Controller
 {
@@ -179,9 +180,27 @@ class TransactionController extends Controller
                 ->sum('montant');
 
 
-        $balance =
-            (float) $totalRevenus
-            - (float) $totalDepenses;
+        $balanceDecimal =
+                BigDecimal::of(
+                    (string) ($totalRevenus ?? '0')
+                )
+                ->minus(
+                    BigDecimal::of(
+                        (string) ($totalDepenses ?? '0')
+                    )
+                )
+                ->toScale(3);
+
+
+            $balance =
+                (string) $balanceDecimal;
+
+
+            $balanceIsPositive =
+                $balanceDecimal
+                    ->isGreaterThanOrEqualTo(
+                        BigDecimal::zero()
+                    );
 
 
         /*
@@ -220,6 +239,7 @@ class TransactionController extends Controller
                 'transactions',
                 'transactionsCount',
                 'balance',
+                'balanceIsPositive',
                 'globalCategories',
                 'personalCategories'
             )

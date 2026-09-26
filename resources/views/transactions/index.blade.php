@@ -39,12 +39,12 @@
 
                     <span
                         @class([
-                            'font-medium',
-                            'text-primary' => $balance >= 0,
-                            'text-danger' => $balance < 0,
-                        ])
+                        'font-medium',
+                        'text-primary' => $balanceIsPositive,
+                        'text-danger' => !$balanceIsPositive,
+                    ])
                     >
-                        {{ $balance >= 0 ? '+' : '' }}
+                        {{ $balanceIsPositive >= 0 ? '+' : '' }}
 
                         {{ number_format(
                             $balance,
@@ -603,7 +603,7 @@
 
                                         {{
                                             number_format(
-                                                (float) $transaction->montant,
+                                                $transaction->montant,
                                                 3,
                                                 ',',
                                                 ' '
