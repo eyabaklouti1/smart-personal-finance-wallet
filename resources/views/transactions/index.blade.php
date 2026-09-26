@@ -35,7 +35,7 @@
                     {{ $transactionsCount }}
                     opération{{ $transactionsCount > 1 ? 's' : '' }}
 
-                    · Solde filtré
+                    · Bilan filtré
 
                     <span
                         @class([

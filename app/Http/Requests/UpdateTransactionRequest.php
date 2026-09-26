@@ -66,8 +66,8 @@ class UpdateTransactionRequest extends FormRequest
                     }),
             ],
 
-            'description' => [
-                'nullable',
+           'description' => [
+                'required',
                 'string',
                 'max:1000',
             ],
@@ -80,6 +80,8 @@ class UpdateTransactionRequest extends FormRequest
             'Le montant ne peut pas contenir plus de 3 décimales.',
         'date.before_or_equal' =>
             'La date de la transaction ne peut pas être dans le futur.',
+        'description.required' =>
+            'La description de la transaction est obligatoire.',
     ];
 }
 }
