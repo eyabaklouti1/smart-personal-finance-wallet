@@ -242,35 +242,28 @@
                         Solde de départ
                     </label>
 
-
                     <div class="relative">
 
                         <input
                             id="solde"
-                            name="solde"
                             type="number"
                             step="0.001"
-
-                            value="{{ old(
-                                'solde',
-                                $user->solde
-                            ) }}"
-
-                            required
-
+                            value="{{ $user->solde }}"
+                            disabled
                             class="
                                 app-input
                                 pr-14
+                                opacity-70
                             "
                         >
-
 
                         <span
                             class="
                                 pointer-events-none
                                 absolute
                                 right-4
-                                top-[42px]
+                                top-1/2
+                                -translate-y-1/2
                                 text-sm
                                 text-muted
                             "
@@ -280,17 +273,13 @@
 
                     </div>
 
-
-                    @error('solde')
-
-                        <p class="app-error">
-                            {{ $message }}
-                        </p>
-
-                    @enderror
+                    <p class="mt-2 text-xs text-muted">
+                        Défini lors de la création du compte.
+                        Les transactions déterminent ensuite
+                        votre solde disponible.
+                    </p>
 
                 </div>
-
             </div>
 
         @endif
