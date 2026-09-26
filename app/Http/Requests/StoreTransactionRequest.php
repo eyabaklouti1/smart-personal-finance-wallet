@@ -29,6 +29,7 @@ class StoreTransactionRequest extends FormRequest
             'date' => [
                 'required',
                 'date',
+                'before_or_equal:today', //date <= aujourd'hui
             ],
 
             'type' => [
@@ -78,6 +79,8 @@ class StoreTransactionRequest extends FormRequest
     return [
         'montant.decimal' =>
             'Le montant ne peut pas contenir plus de 3 décimales.',
+        'date.before_or_equal' =>
+    'La date de la transaction ne peut pas être dans le futur.',
     ];
 }
 }

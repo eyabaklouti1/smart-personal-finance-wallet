@@ -141,6 +141,7 @@
                     $transactionDate
                     ?? now()->format('Y-m-d')
                 ) }}"
+                max="{{ now()->toDateString() }}"
                 required
                 class="app-input"
             >
