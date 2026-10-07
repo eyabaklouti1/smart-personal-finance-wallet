@@ -71,4 +71,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Categorie::class);
     }
+
+    //sprint3
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(
+            Budget::class
+        );
+    }
+
+
+    public function objectifsEpargne(): HasMany
+    {
+        return $this->hasMany(
+            ObjectifEpargne::class
+        );
+    }
 }
