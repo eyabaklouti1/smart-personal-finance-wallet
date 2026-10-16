@@ -10,6 +10,7 @@ use App\Http\Controllers\TransactionController;
 
 // sprint3
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\ObjectifEpargneController;
 
 // frontend
 use App\Http\Controllers\HomeController;
@@ -88,6 +89,36 @@ Route::middleware([
     )->except([
         'show',
     ]);
+
+    //Sprint3- Objectifs d'epargne
+    Route::resource(
+        'objectifs-epargne',
+        ObjectifEpargneController::class
+    )->except([
+        'show',
+    ]);
+
+
+    Route::post(
+        '/objectifs-epargne/{id}/epargner',
+        [
+            ObjectifEpargneController::class,
+            'epargner',
+        ]
+    )->name(
+        'objectifs-epargne.epargner'
+    );
+
+
+    Route::post(
+        '/objectifs-epargne/{id}/retirer',
+        [
+            ObjectifEpargneController::class,
+            'retirer',
+        ]
+    )->name(
+        'objectifs-epargne.retirer'
+    );
 
 });
 
