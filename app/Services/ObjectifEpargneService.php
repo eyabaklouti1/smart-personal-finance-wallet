@@ -505,7 +505,7 @@ class ObjectifEpargneService
             ->dividedBy(
                 $cible,
                 2,
-                RoundingMode::HALF_UP
+                RoundingMode::HalfUp
             );
     }
 

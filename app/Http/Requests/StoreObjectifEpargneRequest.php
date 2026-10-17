@@ -33,6 +33,10 @@ class StoreObjectifEpargneRequest extends FormRequest
                 'required',
                 'date',
             ],
+
+            'montant_actuel' => [
+                'prohibited',
+            ],
         ];
     }
 

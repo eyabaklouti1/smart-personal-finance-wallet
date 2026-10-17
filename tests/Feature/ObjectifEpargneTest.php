@@ -436,4 +436,72 @@ class ObjectifEpargneTest extends TestCase
                 ->montant_actuel
         );
     }
+
+    public function test_goal_progression_and_reached_state_are_calculated(): void
+    {
+        $user =
+            User::factory()->create();
+
+        $objectif =
+            $user
+                ->objectifsEpargne()
+                ->create([
+                    'nom' => 'PC Gaming',
+
+                    'montant_cible' => '2000.000',
+
+                    'date_limite' => '2026-12-31',
+                ]);
+
+        $objectif
+            ->forceFill([
+                'montant_actuel' => '300.000',
+            ])
+            ->save();
+
+        $service =
+            app(
+                ObjectifEpargneService::class
+            );
+
+        /*
+         * 300 / 2000 × 100 = 15 %
+         */
+        $this->assertSame(
+            '15.00',
+            $service->progression(
+                $objectif
+            )
+        );
+
+        $this->assertFalse(
+            $service->estAtteint(
+                $objectif
+            )
+        );
+
+        /*
+         * Objectif atteint.
+         */
+        $objectif
+            ->forceFill([
+                'montant_actuel' => '2000.000',
+            ])
+            ->save();
+
+        $objectif->refresh();
+
+        $this->assertSame(
+            '100.00',
+            $service->progression(
+                $objectif
+            )
+        );
+
+        $this->assertTrue(
+            $service->estAtteint(
+                $objectif
+            )
+        );
+    }
 }
