@@ -13,15 +13,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-
-
 class BudgetService
 {
     public function __construct(
         private readonly CategorieAccessService $categorieAccessService
-    ) {
-    }
-
+    ) {}
 
     /**
      * Créer un budget.
@@ -51,7 +47,6 @@ class BudgetService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
                  * Validation métier catégorie.
                  */
@@ -61,7 +56,6 @@ class BudgetService
                         $lockedUser,
                         (int) $data['categorie_id']
                     );
-
 
                 /*
                  * Double sécurité contre
@@ -78,23 +72,18 @@ class BudgetService
                     $data['mois']
                 );
 
-
                 return $lockedUser
                     ->budgets()
                     ->create([
-                        'categorie_id' =>
-                            $data['categorie_id'],
+                        'categorie_id' => $data['categorie_id'],
 
-                        'montant_limite' =>
-                            $data['montant_limite'],
+                        'montant_limite' => $data['montant_limite'],
 
-                        'mois' =>
-                            $data['mois'],
+                        'mois' => $data['mois'],
                     ]);
             }
         );
     }
-
 
     /**
      * Modifier un budget.
@@ -120,7 +109,6 @@ class BudgetService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
                  * Budget obligatoirement
                  * appartenant au user.
@@ -134,14 +122,12 @@ class BudgetService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $this
                     ->categorieAccessService
                     ->findAccessibleForUser(
                         $lockedUser,
                         (int) $data['categorie_id']
                     );
-
 
                 $this->ensureUniqueBudget(
                     $lockedUser,
@@ -150,24 +136,18 @@ class BudgetService
                     $lockedBudget->id
                 );
 
-
                 $lockedBudget->update([
-                    'categorie_id' =>
-                        $data['categorie_id'],
+                    'categorie_id' => $data['categorie_id'],
 
-                    'montant_limite' =>
-                        $data['montant_limite'],
+                    'montant_limite' => $data['montant_limite'],
 
-                    'mois' =>
-                        $data['mois'],
+                    'mois' => $data['mois'],
                 ]);
-
 
                 return $lockedBudget->refresh();
             }
         );
     }
-
 
     /**
      * Supprimer un budget.
@@ -193,7 +173,6 @@ class BudgetService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $lockedBudget =
                     $lockedUser
                         ->budgets()
@@ -203,7 +182,6 @@ class BudgetService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
                  * SoftDelete.
                  */
@@ -211,7 +189,6 @@ class BudgetService
             }
         );
     }
-
 
     /**
      * Calculer tous les indicateurs
@@ -224,17 +201,14 @@ class BudgetService
         $month =
             CarbonImmutable::createFromFormat(
                 'Y-m-d',
-                $budget->mois . '-01'
+                $budget->mois.'-01'
             );
-
 
         $dateDebut =
             $month->startOfMonth();
 
-
         $dateFin =
             $month->endOfMonth();
-
 
         /*
          * On compte uniquement :
@@ -272,18 +246,15 @@ class BudgetService
                 )
                 ->sum('montant');
 
-
         $montantUtilise =
             $this->money(
                 $total
             );
 
-
         $montantLimite =
             $this->money(
                 $budget->montant_limite
             );
-
 
         $montantRestant =
             $montantLimite
@@ -291,7 +262,6 @@ class BudgetService
                     $montantUtilise
                 )
                 ->toScale(3);
-
 
         /*
          * montantLimite > 0
@@ -306,13 +276,11 @@ class BudgetService
                     RoundingMode::HalfUp
                 );
 
-
         $depassement =
             $montantUtilise
                 ->minus(
                     $montantLimite
                 );
-
 
         if (
             $depassement->compareTo(
@@ -330,34 +298,26 @@ class BudgetService
                     ->toScale(3);
         }
 
-
         return [
 
-            'montant_utilise' =>
-                (string) $montantUtilise,
+            'montant_utilise' => (string) $montantUtilise,
 
-            'montant_restant' =>
-                (string) $montantRestant,
+            'montant_restant' => (string) $montantRestant,
 
-            'progression' =>
-                (string) $progression,
+            'progression' => (string) $progression,
 
-            'depassement' =>
-                (string) $depassement,
+            'depassement' => (string) $depassement,
 
-            'est_depasse' =>
-                $montantUtilise
-                    ->compareTo(
-                        $montantLimite
-                    ) > 0,
+            'est_depasse' => $montantUtilise
+                ->compareTo(
+                    $montantLimite
+                ) > 0,
 
-            'niveau' =>
-                $this->niveau(
-                    $progression
-                ),
+            'niveau' => $this->niveau(
+                $progression
+            ),
         ];
     }
-
 
     /**
      * Niveau métier du budget.
@@ -377,7 +337,6 @@ class BudgetService
             return 'depasse';
         }
 
-
         if (
             $progression->compareTo(
                 BigDecimal::of('80')
@@ -385,7 +344,6 @@ class BudgetService
         ) {
             return 'eleve';
         }
-
 
         if (
             $progression->compareTo(
@@ -395,10 +353,8 @@ class BudgetService
             return 'attention';
         }
 
-
         return 'confortable';
     }
-
 
     /**
      * Un seul budget actif
@@ -423,7 +379,6 @@ class BudgetService
                     $mois
                 );
 
-
         if ($exceptBudgetId !== null) {
 
             $query->whereKeyNot(
@@ -431,16 +386,13 @@ class BudgetService
             );
         }
 
-
         if ($query->exists()) {
 
             throw ValidationException::withMessages([
-                'categorie_id' =>
-                    'Un budget existe déjà pour cette catégorie et ce mois.',
+                'categorie_id' => 'Un budget existe déjà pour cette catégorie et ce mois.',
             ]);
         }
     }
-
 
     private function money(
         mixed $value

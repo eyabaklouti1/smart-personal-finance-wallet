@@ -18,9 +18,7 @@ class ObjectifEpargneService
 {
     public function __construct(
         private readonly FinancialOverviewService $financialOverviewService
-    ) {
-    }
-
+    ) {}
 
     /**
      * Créer un objectif.
@@ -35,14 +33,11 @@ class ObjectifEpargneService
         return $user
             ->objectifsEpargne()
             ->create([
-                'nom' =>
-                    $data['nom'],
+                'nom' => $data['nom'],
 
-                'montant_cible' =>
-                    $data['montant_cible'],
+                'montant_cible' => $data['montant_cible'],
 
-                'date_limite' =>
-                    $data['date_limite'],
+                'date_limite' => $data['date_limite'],
 
                 /*
                  * montant_actuel n'est volontairement
@@ -52,7 +47,6 @@ class ObjectifEpargneService
                  */
             ]);
     }
-
 
     /**
      * Modifier les informations
@@ -79,7 +73,6 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $lockedObjectif =
                     $lockedUser
                         ->objectifsEpargne()
@@ -89,7 +82,6 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $nouvelleCible =
                     $this->money(
                         $data[
@@ -97,13 +89,11 @@ class ObjectifEpargneService
                         ]
                     );
 
-
                 $montantActuel =
                     $this->money(
                         $lockedObjectif
                             ->montant_actuel
                     );
-
 
                 /*
                  * Règle de cohérence supplémentaire :
@@ -120,30 +110,23 @@ class ObjectifEpargneService
                 ) {
 
                     throw ValidationException::withMessages([
-                        'montant_cible' =>
-                            'Le montant cible ne peut pas être inférieur au montant déjà épargné.',
+                        'montant_cible' => 'Le montant cible ne peut pas être inférieur au montant déjà épargné.',
                     ]);
                 }
 
-
                 $lockedObjectif->update([
-                    'nom' =>
-                        $data['nom'],
+                    'nom' => $data['nom'],
 
-                    'montant_cible' =>
-                        $data['montant_cible'],
+                    'montant_cible' => $data['montant_cible'],
 
-                    'date_limite' =>
-                        $data['date_limite'],
+                    'date_limite' => $data['date_limite'],
                 ]);
-
 
                 return $lockedObjectif
                     ->refresh();
             }
         );
     }
-
 
     /**
      * Épargner un montant.
@@ -175,7 +158,6 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
                  * Objectif du user uniquement.
                  */
@@ -188,12 +170,10 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $montantDecimal =
                     $this->money(
                         $montant
                     );
-
 
                 if (
                     $montantDecimal
@@ -203,11 +183,9 @@ class ObjectifEpargneService
                 ) {
 
                     throw ValidationException::withMessages([
-                        'montant' =>
-                            'Le montant à épargner doit être strictement positif.',
+                        'montant' => 'Le montant à épargner doit être strictement positif.',
                     ]);
                 }
-
 
                 /*
                  * Solde disponible actuel.
@@ -222,7 +200,6 @@ class ObjectifEpargneService
                             $lockedUser
                         );
 
-
                 if (
                     $montantDecimal
                         ->compareTo(
@@ -231,11 +208,9 @@ class ObjectifEpargneService
                 ) {
 
                     throw ValidationException::withMessages([
-                        'montant' =>
-                            'Solde insuffisant pour effectuer cette opération d’épargne.',
+                        'montant' => 'Solde insuffisant pour effectuer cette opération d’épargne.',
                     ]);
                 }
-
 
                 $nouveauMontant =
                     $this
@@ -248,7 +223,6 @@ class ObjectifEpargneService
                         )
                         ->toScale(3);
 
-
                 /*
                  * montant_actuel n'est pas fillable.
                  *
@@ -258,11 +232,9 @@ class ObjectifEpargneService
                  */
                 $lockedObjectif
                     ->forceFill([
-                        'montant_actuel' =>
-                            (string) $nouveauMontant,
+                        'montant_actuel' => (string) $nouveauMontant,
                     ])
                     ->save();
-
 
                 /*
                  * Transaction automatique.
@@ -270,39 +242,30 @@ class ObjectifEpargneService
                 $lockedUser
                     ->transactions()
                     ->create([
-                        'categorie_id' =>
-                            $this
-                                ->categorieSystemeEpargne()
-                                ->id,
+                        'categorie_id' => $this
+                            ->categorieSystemeEpargne()
+                            ->id,
 
-                        'objectif_epargne_id' =>
-                            $lockedObjectif->id,
+                        'objectif_epargne_id' => $lockedObjectif->id,
 
-                        'montant' =>
-                            (string) $montantDecimal,
+                        'montant' => (string) $montantDecimal,
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'origine' =>
-                            OrigineTransaction::OBJECTIF_EPARGNE->value,
+                        'origine' => OrigineTransaction::OBJECTIF_EPARGNE->value,
 
-                        'description' =>
-                            'Objectif : '
-                            . $lockedObjectif->nom,
+                        'description' => 'Objectif : '
+                            .$lockedObjectif->nom,
                     ]);
-
 
                 return $lockedObjectif
                     ->refresh();
             }
         );
     }
-
 
     /**
      * Retirer de l'épargne.
@@ -328,7 +291,6 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $lockedObjectif =
                     $lockedUser
                         ->objectifsEpargne()
@@ -338,12 +300,10 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $montantDecimal =
                     $this->money(
                         $montant
                     );
-
 
                 if (
                     $montantDecimal
@@ -353,18 +313,15 @@ class ObjectifEpargneService
                 ) {
 
                     throw ValidationException::withMessages([
-                        'montant' =>
-                            'Le montant à retirer doit être strictement positif.',
+                        'montant' => 'Le montant à retirer doit être strictement positif.',
                     ]);
                 }
-
 
                 $montantActuel =
                     $this->money(
                         $lockedObjectif
                             ->montant_actuel
                     );
-
 
                 /*
                  * Impossible de retirer
@@ -378,11 +335,9 @@ class ObjectifEpargneService
                 ) {
 
                     throw ValidationException::withMessages([
-                        'montant' =>
-                            'Le montant demandé dépasse l’épargne disponible.',
+                        'montant' => 'Le montant demandé dépasse l’épargne disponible.',
                     ]);
                 }
-
 
                 $nouveauMontant =
                     $montantActuel
@@ -391,14 +346,11 @@ class ObjectifEpargneService
                         )
                         ->toScale(3);
 
-
                 $lockedObjectif
                     ->forceFill([
-                        'montant_actuel' =>
-                            (string) $nouveauMontant,
+                        'montant_actuel' => (string) $nouveauMontant,
                     ])
                     ->save();
-
 
                 /*
                  * Retrait d'épargne =
@@ -407,39 +359,30 @@ class ObjectifEpargneService
                 $lockedUser
                     ->transactions()
                     ->create([
-                        'categorie_id' =>
-                            $this
-                                ->categorieSystemeEpargne()
-                                ->id,
+                        'categorie_id' => $this
+                            ->categorieSystemeEpargne()
+                            ->id,
 
-                        'objectif_epargne_id' =>
-                            $lockedObjectif->id,
+                        'objectif_epargne_id' => $lockedObjectif->id,
 
-                        'montant' =>
-                            (string) $montantDecimal,
+                        'montant' => (string) $montantDecimal,
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::REVENU->value,
+                        'type' => TypeTransaction::REVENU->value,
 
-                        'origine' =>
-                            OrigineTransaction::OBJECTIF_EPARGNE->value,
+                        'origine' => OrigineTransaction::OBJECTIF_EPARGNE->value,
 
-                        'description' =>
-                            'Retrait objectif : '
-                            . $lockedObjectif->nom,
+                        'description' => 'Retrait objectif : '
+                            .$lockedObjectif->nom,
                     ]);
-
 
                 return $lockedObjectif
                     ->refresh();
             }
         );
     }
-
 
     /**
      * Supprimer l'objectif.
@@ -466,7 +409,6 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $lockedObjectif =
                     $lockedUser
                         ->objectifsEpargne()
@@ -476,13 +418,11 @@ class ObjectifEpargneService
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 $montantRestant =
                     $this->money(
                         $lockedObjectif
                             ->montant_actuel
                     );
-
 
                 /*
                  * Il reste de l'argent :
@@ -498,41 +438,31 @@ class ObjectifEpargneService
                     $lockedUser
                         ->transactions()
                         ->create([
-                            'categorie_id' =>
-                                $this
-                                    ->categorieSystemeEpargne()
-                                    ->id,
+                            'categorie_id' => $this
+                                ->categorieSystemeEpargne()
+                                ->id,
 
-                            'objectif_epargne_id' =>
-                                $lockedObjectif->id,
+                            'objectif_epargne_id' => $lockedObjectif->id,
 
-                            'montant' =>
-                                (string) $montantRestant,
+                            'montant' => (string) $montantRestant,
 
-                            'date' =>
-                                now()
-                                    ->toDateString(),
+                            'date' => now()
+                                ->toDateString(),
 
-                            'type' =>
-                                TypeTransaction::REVENU->value,
+                            'type' => TypeTransaction::REVENU->value,
 
-                            'origine' =>
-                                OrigineTransaction::OBJECTIF_EPARGNE->value,
+                            'origine' => OrigineTransaction::OBJECTIF_EPARGNE->value,
 
-                            'description' =>
-                                'Restitution suppression objectif : '
-                                . $lockedObjectif->nom,
+                            'description' => 'Restitution suppression objectif : '
+                                .$lockedObjectif->nom,
                         ]);
-
 
                     $lockedObjectif
                         ->forceFill([
-                            'montant_actuel' =>
-                                '0.000',
+                            'montant_actuel' => '0.000',
                         ])
                         ->save();
                 }
-
 
                 /*
                  * SoftDelete.
@@ -544,7 +474,6 @@ class ObjectifEpargneService
             }
         );
     }
-
 
     /**
      * Calcul de progression.
@@ -558,12 +487,10 @@ class ObjectifEpargneService
                 $objectif->montant_actuel
             );
 
-
         $cible =
             $this->money(
                 $objectif->montant_cible
             );
-
 
         if (
             $cible->compareTo(
@@ -573,7 +500,6 @@ class ObjectifEpargneService
             return '0.00';
         }
 
-
         return (string) $actuel
             ->multipliedBy('100')
             ->dividedBy(
@@ -582,7 +508,6 @@ class ObjectifEpargneService
                 RoundingMode::HALF_UP
             );
     }
-
 
     /**
      * Objectif atteint ?
@@ -601,7 +526,6 @@ class ObjectifEpargneService
                 )
             ) >= 0;
     }
-
 
     /**
      * Catégorie technique obligatoire.
@@ -627,18 +551,15 @@ class ObjectifEpargneService
                 )
                 ->first();
 
-
-        if (!$categorie) {
+        if (! $categorie) {
 
             throw new LogicException(
                 'La catégorie système "Objectif d’épargne" est absente. Exécutez le seeder des catégories globales.'
             );
         }
 
-
         return $categorie;
     }
-
 
     private function money(
         mixed $value

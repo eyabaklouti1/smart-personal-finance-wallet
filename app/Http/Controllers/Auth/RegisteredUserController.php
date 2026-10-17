@@ -3,9 +3,6 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\RoleEnum;
-
-use App\Providers\RouteServiceProvider;
-
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -77,7 +74,7 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
-        $user = new User();
+        $user = new User;
 
         $user->nom = $request->nom;
         $user->prenom = $request->prenom;
@@ -88,7 +85,7 @@ class RegisteredUserController extends Controller
 
         $user->revenu_mensuel = $request->revenu_mensuel;
 
-        $user->solde =  $request->solde;
+        $user->solde = $request->solde;
 
         $user->save();
 

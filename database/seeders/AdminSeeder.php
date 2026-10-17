@@ -41,8 +41,7 @@ class AdminSeeder extends Seeder
                     $password
                 ),
 
-                'role' =>
-                    RoleEnum::ADMINISTRATEUR,
+                'role' => RoleEnum::ADMINISTRATEUR,
 
                 'revenu_mensuel' => null,
 

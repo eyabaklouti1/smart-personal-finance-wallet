@@ -12,7 +12,6 @@ class UpdateObjectifEpargneRequest extends FormRequest
             ?? false;
     }
 
-
     public function rules(): array
     {
         return [
@@ -23,7 +22,6 @@ class UpdateObjectifEpargneRequest extends FormRequest
                 'max:120',
             ],
 
-
             'montant_cible' => [
                 'required',
                 'numeric',
@@ -31,12 +29,10 @@ class UpdateObjectifEpargneRequest extends FormRequest
                 'gt:0',
             ],
 
-
             'date_limite' => [
                 'required',
                 'date',
             ],
-
 
             /*
              * Protection :

@@ -12,10 +12,8 @@ class ObjectifEpargne extends Model
 {
     use HasFactory, SoftDeletes;
 
-
     protected $table =
         'objectifs_epargne';
-
 
     /*
      * IMPORTANT :
@@ -32,21 +30,16 @@ class ObjectifEpargne extends Model
         'date_limite',
     ];
 
-
     protected function casts(): array
     {
         return [
-            'montant_cible' =>
-                'decimal:3',
+            'montant_cible' => 'decimal:3',
 
-            'montant_actuel' =>
-                'decimal:3',
+            'montant_actuel' => 'decimal:3',
 
-            'date_limite' =>
-                'date',
+            'date_limite' => 'date',
         ];
     }
-
 
     public function utilisateur(): BelongsTo
     {
@@ -55,7 +48,6 @@ class ObjectifEpargne extends Model
             'user_id'
         );
     }
-
 
     public function transactions(): HasMany
     {

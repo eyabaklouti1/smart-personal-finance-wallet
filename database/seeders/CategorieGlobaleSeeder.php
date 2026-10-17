@@ -53,34 +53,27 @@ class CategorieGlobaleSeeder extends Seeder
             ],
 
             [
-                'nom' =>
-                    Categorie::NOM_CATEGORIE_EPARGNE,
+                'nom' => Categorie::NOM_CATEGORIE_EPARGNE,
 
-                'is_system' =>
-                    true,
+                'is_system' => true,
             ],
 
         ];
-
 
         foreach ($categories as $categorie) {
 
             Categorie::updateOrCreate(
 
                 [
-                    'nom' =>
-                        $categorie['nom'],
+                    'nom' => $categorie['nom'],
 
-                    'type' =>
-                        TypeCategorie::GLOBALE->value,
+                    'type' => TypeCategorie::GLOBALE->value,
 
-                    'user_id' =>
-                        null,
+                    'user_id' => null,
                 ],
 
                 [
-                    'is_system' =>
-                        $categorie['is_system'],
+                    'is_system' => $categorie['is_system'],
                 ]
 
             );

@@ -12,7 +12,6 @@ class RetirerObjectifRequest extends FormRequest
             ?? false;
     }
 
-
     public function rules(): array
     {
         return [
@@ -25,12 +24,10 @@ class RetirerObjectifRequest extends FormRequest
         ];
     }
 
-
     public function messages(): array
     {
         return [
-            'montant.gt' =>
-                'Le montant à retirer doit être strictement positif.',
+            'montant.gt' => 'Le montant à retirer doit être strictement positif.',
         ];
     }
 }

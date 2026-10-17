@@ -13,7 +13,6 @@ class CategoryAccessSecurityTest extends TestCase
 {
     use RefreshDatabase;
 
-
     /**
      * Une catégorie globale normale
      * doit être utilisable.
@@ -22,23 +21,17 @@ class CategoryAccessSecurityTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Alimentation',
+                'nom' => 'Alimentation',
 
-                'type' =>
-                    TypeCategorie::GLOBALE->value,
+                'type' => TypeCategorie::GLOBALE->value,
 
-                'user_id' =>
-                    null,
+                'user_id' => null,
             ]);
-
 
         $response =
             $this
@@ -48,41 +41,31 @@ class CategoryAccessSecurityTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'description' =>
-                            'Courses',
+                        'description' => 'Courses',
 
-                        'montant' =>
-                            '50.000',
+                        'montant' => '50.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
                     ]
                 );
-
 
         $response
             ->assertSessionHasNoErrors();
 
-
         $this->assertDatabaseHas(
             'transactions',
             [
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
             ]
         );
     }
-
 
     /**
      * Un utilisateur ne peut pas utiliser
@@ -92,27 +75,20 @@ class CategoryAccessSecurityTest extends TestCase
     {
         $userA =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $userB =
             User::factory()->create();
 
-
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Privée B',
+                'nom' => 'Privée B',
 
-                'type' =>
-                    TypeCategorie::PERSONNALISEE->value,
+                'type' => TypeCategorie::PERSONNALISEE->value,
 
-                'user_id' =>
-                    $userB->id,
+                'user_id' => $userB->id,
             ]);
-
 
         $response =
             $this
@@ -122,24 +98,18 @@ class CategoryAccessSecurityTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'description' =>
-                            'Tentative interdite',
+                        'description' => 'Tentative interdite',
 
-                        'montant' =>
-                            '50.000',
+                        'montant' => '50.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
                     ]
                 );
-
 
         /*
          * Selon ton FormRequest, cette tentative
@@ -150,16 +120,13 @@ class CategoryAccessSecurityTest extends TestCase
             'categorie_id',
         ]);
 
-
         $this->assertDatabaseMissing(
             'transactions',
             [
-                'description' =>
-                    'Tentative interdite',
+                'description' => 'Tentative interdite',
             ]
         );
     }
-
 
     /**
      * Une catégorie mal formée :
@@ -174,14 +141,11 @@ class CategoryAccessSecurityTest extends TestCase
     {
         $userA =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $userB =
             User::factory()->create();
-
 
         /*
          * Donnée volontairement incohérente
@@ -189,16 +153,12 @@ class CategoryAccessSecurityTest extends TestCase
          */
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Fausse globale',
+                'nom' => 'Fausse globale',
 
-                'type' =>
-                    TypeCategorie::GLOBALE->value,
+                'type' => TypeCategorie::GLOBALE->value,
 
-                'user_id' =>
-                    $userB->id,
+                'user_id' => $userB->id,
             ]);
-
 
         $response =
             $this
@@ -208,39 +168,30 @@ class CategoryAccessSecurityTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'description' =>
-                            'Tentative fausse globale',
+                        'description' => 'Tentative fausse globale',
 
-                        'montant' =>
-                            '50.000',
+                        'montant' => '50.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
                     ]
                 );
-
 
         $response->assertSessionHasErrors([
             'categorie_id',
         ]);
 
-
         $this->assertDatabaseMissing(
             'transactions',
             [
-                'description' =>
-                    'Tentative fausse globale',
+                'description' => 'Tentative fausse globale',
             ]
         );
     }
-
 
     /**
      * L'utilisateur peut utiliser
@@ -250,23 +201,17 @@ class CategoryAccessSecurityTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Ma catégorie',
+                'nom' => 'Ma catégorie',
 
-                'type' =>
-                    TypeCategorie::PERSONNALISEE->value,
+                'type' => TypeCategorie::PERSONNALISEE->value,
 
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
             ]);
-
 
         $response =
             $this
@@ -276,37 +221,28 @@ class CategoryAccessSecurityTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'description' =>
-                            'Transaction personnelle',
+                        'description' => 'Transaction personnelle',
 
-                        'montant' =>
-                            '50.000',
+                        'montant' => '50.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
                     ]
                 );
-
 
         $response
             ->assertSessionHasNoErrors();
 
-
         $this->assertDatabaseHas(
             'transactions',
             [
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
             ]
         );
     }

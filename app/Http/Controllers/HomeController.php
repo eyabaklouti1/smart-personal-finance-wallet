@@ -20,7 +20,6 @@ class HomeController extends Controller
 
         $overview = null;
 
-
         /*
          * Les données financières sont chargées
          * uniquement pour un utilisateur normal.
@@ -36,7 +35,6 @@ class HomeController extends Controller
                 $financialOverviewService
                     ->getForUser($user);
         }
-
 
         return view(
             'home',

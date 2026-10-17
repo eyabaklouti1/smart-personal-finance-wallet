@@ -14,7 +14,6 @@ class Transaction extends Model
 {
     use HasFactory, SoftDeletes;
 
-
     protected $fillable = [
         'user_id',
         'categorie_id',
@@ -26,24 +25,19 @@ class Transaction extends Model
         'description',
     ];
 
-
     protected function casts(): array
     {
         return [
-            'montant' =>
-                'decimal:3',
 
-            'date' =>
-                'date',
+            'montant' => 'decimal:3',
 
-            'type' =>
-                TypeTransaction::class,
+            'date' => 'date',
 
-            'origine' =>
-                OrigineTransaction::class,
+            'type' => TypeTransaction::class,
+
+            'origine' => OrigineTransaction::class,
         ];
     }
-
 
     public function utilisateur(): BelongsTo
     {
@@ -53,14 +47,12 @@ class Transaction extends Model
         );
     }
 
-
     public function categorie(): BelongsTo
     {
         return $this->belongsTo(
             Categorie::class
         );
     }
-
 
     public function objectifEpargne(): BelongsTo
     {
@@ -69,14 +61,11 @@ class Transaction extends Model
                 ObjectifEpargne::class,
                 'objectif_epargne_id'
             )
-            ->withTrashed(); //L’objectif est soft-deleted, mais une ancienne transaction doit toujours pouvoir savoir :
-                            //Cette transaction concernait PC Gaming
+            ->withTrashed();
     }
 
-
-    /*
-     * Transactions financières saisies
-     * manuellement par l'utilisateur.
+    /**
+     * Transactions saisies manuellement.
      */
     public function scopeManuelles(
         Builder $query
@@ -88,10 +77,8 @@ class Transaction extends Model
         );
     }
 
-
-    /*
-     * Transactions générées par
-     * les objectifs d'épargne.
+    /**
+     * Transactions générées par l'épargne.
      */
     public function scopeObjectifEpargne(
         Builder $query

@@ -49,24 +49,23 @@ class CategorieAccessService
                      * Ou catégories personnelles
                      * appartenant au user connecté.
                      */
-                    ->orWhere(
-                        function (Builder $query) use ($user) {
+                        ->orWhere(
+                            function (Builder $query) use ($user) {
 
-                            $query
-                                ->where(
-                                    'type',
-                                    TypeCategorie::PERSONNALISEE->value
-                                )
-                                ->where(
-                                    'user_id',
-                                    $user->id
-                                );
-                        }
-                    );
+                                $query
+                                    ->where(
+                                        'type',
+                                        TypeCategorie::PERSONNALISEE->value
+                                    )
+                                    ->where(
+                                        'user_id',
+                                        $user->id
+                                    );
+                            }
+                        );
                 }
             );
     }
-
 
     /**
      * Vérifie qu'une catégorie peut
@@ -85,19 +84,15 @@ class CategorieAccessService
                 )
                 ->first();
 
-
-        if (!$categorie) {
+        if (! $categorie) {
 
             throw ValidationException::withMessages([
-                'categorie_id' =>
-                    'La catégorie sélectionnée n’est pas disponible.',
+                'categorie_id' => 'La catégorie sélectionnée n’est pas disponible.',
             ]);
         }
 
-
         return $categorie;
     }
-
 
     /**
      * Catégories à envoyer aux formulaires.
@@ -119,7 +114,6 @@ class CategorieAccessService
                 ->orderBy('nom')
                 ->get();
 
-
         $personalCategories =
             $this
                 ->queryForUser($user)
@@ -133,7 +127,6 @@ class CategorieAccessService
                 )
                 ->orderBy('nom')
                 ->get();
-
 
         return [
             $globalCategories,

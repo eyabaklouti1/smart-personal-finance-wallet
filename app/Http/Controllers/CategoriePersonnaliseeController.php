@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\TypeCategorie;
 use App\Http\Requests\StoreCategoriePersonnaliseeRequest;
 use App\Http\Requests\UpdateCategoriePersonnaliseeRequest;
-
-use Illuminate\Http\Request;
-//Quik Add
 use Illuminate\Http\JsonResponse;
+// Quik Add
+use Illuminate\Http\Request;
 
 class CategoriePersonnaliseeController extends Controller
 {
@@ -53,8 +52,7 @@ class CategoriePersonnaliseeController extends Controller
             ->create([
                 'nom' => $request->nom,
 
-                'type' =>
-                    TypeCategorie::PERSONNALISEE,
+                'type' => TypeCategorie::PERSONNALISEE,
             ]);
 
         return redirect()
@@ -76,8 +74,9 @@ class CategoriePersonnaliseeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request,string $id) {
-        //Le point important est de vérifier que la catégorie appartient au User connecté.
+    public function edit(Request $request, string $id)
+    {
+        // Le point important est de vérifier que la catégorie appartient au User connecté.
         $categorie = $request->user()
             ->categories()
             ->where(
@@ -95,7 +94,7 @@ class CategoriePersonnaliseeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update( UpdateCategoriePersonnaliseeRequest $request,string $id) 
+    public function update(UpdateCategoriePersonnaliseeRequest $request, string $id)
     {
         $categorie = $request->user()
             ->categories()
@@ -122,7 +121,7 @@ class CategoriePersonnaliseeController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request,string $id
+    public function destroy(Request $request, string $id
     ) {
         $categorie = $request->user()
             ->categories()
@@ -136,14 +135,24 @@ class CategoriePersonnaliseeController extends Controller
          * On interdit la suppression si la catégorie
          * est déjà utilisée par une transaction.
          */
-        if ($categorie->transactions()->withTrashed()->exists()) {
+        if (
+            $categorie
+                ->transactions()
+                ->withTrashed()
+                ->exists()
+            ||
+            $categorie
+                ->budgets()
+                ->withTrashed()
+                ->exists()
+        ) {
+
             return redirect()
                 ->route(
                     'categories-personnalisees.index'
                 )
                 ->withErrors([
-                    'categorie' =>
-                        'Impossible de supprimer cette catégorie car elle est utilisée par une transaction.'
+                    'categorie' => 'Impossible de supprimer cette catégorie car elle est utilisée par une transaction ou un budget.',
                 ]);
         }
 
@@ -159,35 +168,31 @@ class CategoriePersonnaliseeController extends Controller
             );
     }
 
-    //Quik Add
+    // Quik Add
     /**
- * Créer rapidement une catégorie personnalisée
- * depuis le formulaire d'une transaction.
- */
-public function quickStore(
-    StoreCategoriePersonnaliseeRequest $request
-): JsonResponse {
+     * Créer rapidement une catégorie personnalisée
+     * depuis le formulaire d'une transaction.
+     */
+    public function quickStore(
+        StoreCategoriePersonnaliseeRequest $request
+    ): JsonResponse {
 
-    $categorie = $request
-        ->user()
-        ->categories()
-        ->create([
-            'nom' =>
-                $request->validated('nom'),
+        $categorie = $request
+            ->user()
+            ->categories()
+            ->create([
+                'nom' => $request->validated('nom'),
 
-            'type' =>
-                TypeCategorie::PERSONNALISEE->value,
-        ]);
+                'type' => TypeCategorie::PERSONNALISEE->value,
+            ]);
 
+        return response()->json([
+            'message' => 'Catégorie créée avec succès.',
 
-    return response()->json([
-        'message' =>
-            'Catégorie créée avec succès.',
-
-        'categorie' => [
-            'id' => $categorie->id,
-            'nom' => $categorie->nom,
-        ],
-    ], 201);
-}
+            'categorie' => [
+                'id' => $categorie->id,
+                'nom' => $categorie->nom,
+            ],
+        ], 201);
+    }
 }

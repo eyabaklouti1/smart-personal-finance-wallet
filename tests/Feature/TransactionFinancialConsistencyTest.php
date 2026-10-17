@@ -14,21 +14,16 @@ class TransactionFinancialConsistencyTest extends TestCase
 {
     use RefreshDatabase;
 
-
     private function globalCategory(): Categorie
     {
         return Categorie::create([
-            'nom' =>
-                'Catégorie financière test',
+            'nom' => 'Catégorie financière test',
 
-            'type' =>
-                TypeCategorie::GLOBALE->value,
+            'type' => TypeCategorie::GLOBALE->value,
 
-            'user_id' =>
-                null,
+            'user_id' => null,
         ]);
     }
-
 
     /**
      * Ajouter un revenu doit
@@ -38,51 +33,40 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $this
             ->actingAs($user)
             ->post(
                 route('transactions.store'),
                 [
-                    'description' =>
-                        'Salaire',
+                    'description' => 'Salaire',
 
-                    'montant' =>
-                        '500.125',
+                    'montant' => '500.125',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::REVENU->value,
+                    'type' => TypeTransaction::REVENU->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]
             )
             ->assertSessionHasNoErrors();
-
 
         $solde =
             app(
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '1500.125',
             (string) $solde
         );
     }
-
 
     /**
      * Supprimer une dépense doit
@@ -92,35 +76,26 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'description' =>
-                        'Courses',
+                    'description' => 'Courses',
 
-                    'montant' =>
-                        '250.125',
+                    'montant' => '250.125',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]);
-
 
         /*
          * Avant suppression :
@@ -134,12 +109,10 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '749.875',
             (string) $soldeAvant
         );
-
 
         /*
          * Suppression.
@@ -154,7 +127,6 @@ class TransactionFinancialConsistencyTest extends TestCase
             )
             ->assertSessionHasNoErrors();
 
-
         /*
          * Après suppression :
          *
@@ -168,13 +140,11 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '1000.000',
             (string) $soldeApres
         );
     }
-
 
     /**
      * Modifier le montant d'une dépense
@@ -184,35 +154,26 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'description' =>
-                        'Courses',
+                    'description' => 'Courses',
 
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]);
-
 
         /*
          * Avant :
@@ -229,24 +190,18 @@ class TransactionFinancialConsistencyTest extends TestCase
                     $transaction->id
                 ),
                 [
-                    'description' =>
-                        'Courses modifiées',
+                    'description' => 'Courses modifiées',
 
-                    'montant' =>
-                        '250.000',
+                    'montant' => '250.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]
             )
             ->assertSessionHasNoErrors();
-
 
         /*
          * Après :
@@ -260,13 +215,11 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '750.000',
             (string) $solde
         );
     }
-
 
     /**
      * Transformer un revenu en dépense
@@ -276,35 +229,26 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'description' =>
-                        'Opération',
+                    'description' => 'Opération',
 
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::REVENU->value,
+                    'type' => TypeTransaction::REVENU->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]);
-
 
         /*
          * Avant :
@@ -318,12 +262,10 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '1100.000',
             (string) $soldeAvant
         );
-
 
         /*
          * Le revenu devient une dépense.
@@ -336,24 +278,18 @@ class TransactionFinancialConsistencyTest extends TestCase
                     $transaction->id
                 ),
                 [
-                    'description' =>
-                        'Opération corrigée',
+                    'description' => 'Opération corrigée',
 
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]
             )
             ->assertSessionHasNoErrors();
-
 
         /*
          * Après :
@@ -369,13 +305,11 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '900.000',
             (string) $soldeApres
         );
     }
-
 
     /**
      * Modifier une dépense en revenu
@@ -385,35 +319,26 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'description' =>
-                        'Erreur de saisie',
+                    'description' => 'Erreur de saisie',
 
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]);
-
 
         /*
          * Avant :
@@ -430,24 +355,18 @@ class TransactionFinancialConsistencyTest extends TestCase
                     $transaction->id
                 ),
                 [
-                    'description' =>
-                        'Revenu corrigé',
+                    'description' => 'Revenu corrigé',
 
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::REVENU->value,
+                    'type' => TypeTransaction::REVENU->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
                 ]
             )
             ->assertSessionHasNoErrors();
-
 
         /*
          * Après :
@@ -461,13 +380,11 @@ class TransactionFinancialConsistencyTest extends TestCase
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '1100.000',
             (string) $solde
         );
     }
-
 
     /**
      * Les millimes doivent être conservés
@@ -477,14 +394,11 @@ class TransactionFinancialConsistencyTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.125',
+                'solde' => '1000.125',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         /*
          * + 500.250
@@ -492,22 +406,16 @@ class TransactionFinancialConsistencyTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'description' =>
-                    'Revenu précis',
+                'description' => 'Revenu précis',
 
-                'montant' =>
-                    '500.250',
+                'montant' => '500.250',
 
-                'date' =>
-                    now()->toDateString(),
+                'date' => now()->toDateString(),
 
-                'type' =>
-                    TypeTransaction::REVENU->value,
+                'type' => TypeTransaction::REVENU->value,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
             ]);
-
 
         /*
          * - 100.111
@@ -515,22 +423,16 @@ class TransactionFinancialConsistencyTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'description' =>
-                    'Dépense 1',
+                'description' => 'Dépense 1',
 
-                'montant' =>
-                    '100.111',
+                'montant' => '100.111',
 
-                'date' =>
-                    now()->toDateString(),
+                'date' => now()->toDateString(),
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
             ]);
-
 
         /*
          * - 50.014
@@ -538,22 +440,16 @@ class TransactionFinancialConsistencyTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'description' =>
-                    'Dépense 2',
+                'description' => 'Dépense 2',
 
-                'montant' =>
-                    '50.014',
+                'montant' => '50.014',
 
-                'date' =>
-                    now()->toDateString(),
+                'date' => now()->toDateString(),
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
             ]);
-
 
         /*
          * Calcul :
@@ -570,7 +466,6 @@ class TransactionFinancialConsistencyTest extends TestCase
             app(
                 FinancialOverviewService::class
             )->currentBalance($user);
-
 
         $this->assertSame(
             '1350.250',

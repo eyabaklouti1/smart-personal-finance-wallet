@@ -25,7 +25,6 @@ return new class extends Migration
                 ->nullable()
                 ->change();
 
-
             $table
                 ->decimal(
                     'solde',
@@ -36,7 +35,6 @@ return new class extends Migration
                 ->change();
 
         });
-
 
         /*
         |--------------------------------------------------------------------------
@@ -56,7 +54,6 @@ return new class extends Migration
 
         });
     }
-
 
     public function down(): void
     {
@@ -82,7 +79,6 @@ return new class extends Migration
                 ->nullable()
                 ->change();
 
-
             $table
                 ->decimal(
                     'solde',
@@ -93,7 +89,6 @@ return new class extends Migration
                 ->change();
 
         });
-
 
         Schema::table('transactions', function (Blueprint $table) {
 

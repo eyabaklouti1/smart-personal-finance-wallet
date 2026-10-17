@@ -14,25 +14,21 @@ return new class extends Migration
 
                 $table->id();
 
-
                 $table
                     ->foreignId('user_id')
                     ->constrained('users')
                     ->cascadeOnDelete();
-
 
                 $table->string(
                     'nom',
                     120
                 );
 
-
                 $table->decimal(
                     'montant_cible',
                     15,
                     3
                 );
-
 
                 /*
                  * Commence obligatoirement à 0.
@@ -48,16 +44,13 @@ return new class extends Migration
                     )
                     ->default(0);
 
-
                 $table->date(
                     'date_limite'
                 );
 
-
                 $table->timestamps();
 
                 $table->softDeletes();
-
 
                 $table->index([
                     'user_id',
@@ -67,7 +60,6 @@ return new class extends Migration
             }
         );
     }
-
 
     public function down(): void
     {

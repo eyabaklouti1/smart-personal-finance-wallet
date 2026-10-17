@@ -14,12 +14,10 @@ class UpdateBudgetRequest extends FormRequest
             ?? false;
     }
 
-
     public function rules(): array
     {
         $budgetId =
             (int) $this->route('budget');
-
 
         return [
 
@@ -54,21 +52,20 @@ class UpdateBudgetRequest extends FormRequest
                                                 );
                                         }
                                     )
+                                        ->orWhere(
+                                            function ($query) {
 
-                                    ->orWhere(
-                                        function ($query) {
-
-                                            $query
-                                                ->where(
-                                                    'type',
-                                                    TypeCategorie::PERSONNALISEE->value
-                                                )
-                                                ->where(
-                                                    'user_id',
-                                                    $this->user()->id
-                                                );
-                                        }
-                                    );
+                                                $query
+                                                    ->where(
+                                                        'type',
+                                                        TypeCategorie::PERSONNALISEE->value
+                                                    )
+                                                    ->where(
+                                                        'user_id',
+                                                        $this->user()->id
+                                                    );
+                                            }
+                                        );
                                 }
                             );
                     }
@@ -79,25 +76,23 @@ class UpdateBudgetRequest extends FormRequest
                     'categorie_id'
                 )
                     ->where(
-                        fn ($query) =>
-                            $query
-                                ->where(
-                                    'user_id',
-                                    $this->user()->id
-                                )
-                                ->where(
-                                    'mois',
-                                    $this->input('mois')
-                                )
-                                ->whereNull(
-                                    'deleted_at'
-                                )
+                        fn ($query) => $query
+                            ->where(
+                                'user_id',
+                                $this->user()->id
+                            )
+                            ->where(
+                                'mois',
+                                $this->input('mois')
+                            )
+                            ->whereNull(
+                                'deleted_at'
+                            )
                     )
                     ->ignore(
                         $budgetId
                     ),
             ],
-
 
             'montant_limite' => [
                 'required',
@@ -106,7 +101,6 @@ class UpdateBudgetRequest extends FormRequest
                 'gt:0',
             ],
 
-
             'mois' => [
                 'required',
                 'regex:/^\d{4}-(0[1-9]|1[0-2])$/',
@@ -114,28 +108,21 @@ class UpdateBudgetRequest extends FormRequest
         ];
     }
 
-
     public function messages(): array
     {
         return [
 
-            'categorie_id.required' =>
-                'La catégorie est obligatoire.',
+            'categorie_id.required' => 'La catégorie est obligatoire.',
 
-            'categorie_id.exists' =>
-                'La catégorie sélectionnée n’est pas disponible.',
+            'categorie_id.exists' => 'La catégorie sélectionnée n’est pas disponible.',
 
-            'categorie_id.unique' =>
-                'Un budget existe déjà pour cette catégorie et ce mois.',
+            'categorie_id.unique' => 'Un budget existe déjà pour cette catégorie et ce mois.',
 
-            'montant_limite.gt' =>
-                'Le montant limite doit être strictement positif.',
+            'montant_limite.gt' => 'Le montant limite doit être strictement positif.',
 
-            'montant_limite.decimal' =>
-                'Le montant limite ne peut pas contenir plus de 3 décimales.',
+            'montant_limite.decimal' => 'Le montant limite ne peut pas contenir plus de 3 décimales.',
 
-            'mois.regex' =>
-                'Le mois doit être au format AAAA-MM.',
+            'mois.regex' => 'Le mois doit être au format AAAA-MM.',
         ];
     }
 }

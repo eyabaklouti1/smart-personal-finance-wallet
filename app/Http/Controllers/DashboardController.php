@@ -18,7 +18,6 @@ class DashboardController extends Controller
 
         $user = $request->user();
 
-
         /*
          * Sécurité supplémentaire :
          * un administrateur ne doit pas utiliser
@@ -28,7 +27,6 @@ class DashboardController extends Controller
             $user->isUtilisateur(),
             403
         );
-
 
         /*
          * Réutilisation du service déjà créé
@@ -40,7 +38,6 @@ class DashboardController extends Controller
         $overview =
             $financialOverviewService
                 ->getForUser($user);
-
 
         /*
          * Dernières transactions.
@@ -54,7 +51,6 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
 
-
         /*
          * Permet de savoir s'il faut afficher
          * l'état premier lancement.
@@ -63,7 +59,6 @@ class DashboardController extends Controller
             $user
                 ->transactions()
                 ->exists();
-
 
         return view(
             'dashboard',

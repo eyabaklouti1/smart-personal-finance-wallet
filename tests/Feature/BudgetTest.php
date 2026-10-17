@@ -8,6 +8,7 @@ use App\Enums\TypeTransaction;
 use App\Models\Categorie;
 use App\Models\User;
 use App\Services\BudgetService;
+use App\Services\FinancialOverviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,106 +16,81 @@ class BudgetTest extends TestCase
 {
     use RefreshDatabase;
 
-
     private function categorie(): Categorie
     {
         return Categorie::create([
-            'nom' =>
-                'Alimentation test',
+            'nom' => 'Alimentation test',
 
-            'type' =>
-                TypeCategorie::GLOBALE->value,
+            'type' => TypeCategorie::GLOBALE->value,
 
-            'user_id' =>
-                null,
+            'user_id' => null,
 
-            'is_system' =>
-                false,
+            'is_system' => false,
         ]);
     }
-
 
     public function test_user_can_create_budget(): void
     {
         $user =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $this
             ->actingAs($user)
             ->post(
                 route('budgets.store'),
                 [
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]
             )
             ->assertSessionHasNoErrors();
 
-
         $this->assertDatabaseHas(
             'budgets',
             [
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'mois' =>
-                    '2026-10',
+                'mois' => '2026-10',
             ]
         );
     }
-
 
     public function test_duplicate_budget_is_rejected(): void
     {
         $user =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $user
             ->budgets()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant_limite' =>
-                    '500.000',
+                'montant_limite' => '500.000',
 
-                'mois' =>
-                    '2026-10',
+                'mois' => '2026-10',
             ]);
-
 
         $this
             ->actingAs($user)
             ->post(
                 route('budgets.store'),
                 [
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '700.000',
+                    'montant_limite' => '700.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]
             )
             ->assertSessionHasErrors([
@@ -122,72 +98,57 @@ class BudgetTest extends TestCase
             ]);
     }
 
-
     public function test_budget_does_not_change_balance(): void
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             $this->categorie();
-
 
         $this
             ->actingAs($user)
             ->post(
                 route('budgets.store'),
                 [
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]
             );
-
 
         $this->assertSame(
             '1000.000',
             (string) app(
-                \App\Services\FinancialOverviewService::class
+                FinancialOverviewService::class
             )->currentBalance(
                 $user
             )
         );
     }
 
-
     public function test_budget_calculates_manual_expenses_only(): void
     {
         $user =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $budget =
             $user
                 ->budgets()
                 ->create([
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]);
-
 
         /*
          * Dépense réelle :
@@ -196,25 +157,18 @@ class BudgetTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant' =>
-                    '100.000',
+                'montant' => '100.000',
 
-                'date' =>
-                    '2026-10-05',
+                'date' => '2026-10-05',
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'origine' =>
-                    OrigineTransaction::MANUELLE->value,
+                'origine' => OrigineTransaction::MANUELLE->value,
 
-                'description' =>
-                    'Courses',
+                'description' => 'Courses',
             ]);
-
 
         /*
          * Épargne :
@@ -223,25 +177,18 @@ class BudgetTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant' =>
-                    '200.000',
+                'montant' => '200.000',
 
-                'date' =>
-                    '2026-10-06',
+                'date' => '2026-10-06',
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'origine' =>
-                    OrigineTransaction::OBJECTIF_EPARGNE->value,
+                'origine' => OrigineTransaction::OBJECTIF_EPARGNE->value,
 
-                'description' =>
-                    'Épargne test',
+                'description' => 'Épargne test',
             ]);
-
 
         $indicateurs =
             app(
@@ -250,7 +197,6 @@ class BudgetTest extends TestCase
                 $budget
             );
 
-
         $this->assertSame(
             '100.000',
             $indicateurs[
@@ -258,14 +204,12 @@ class BudgetTest extends TestCase
             ]
         );
 
-
         $this->assertSame(
             '400.000',
             $indicateurs[
                 'montant_restant'
             ]
         );
-
 
         $this->assertSame(
             '20.00',
@@ -275,54 +219,40 @@ class BudgetTest extends TestCase
         );
     }
 
-
     public function test_budget_overrun_is_detected(): void
     {
         $user =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $budget =
             $user
                 ->budgets()
                 ->create([
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]);
-
 
         $user
             ->transactions()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant' =>
-                    '600.000',
+                'montant' => '600.000',
 
-                'date' =>
-                    '2026-10-15',
+                'date' => '2026-10-15',
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'origine' =>
-                    OrigineTransaction::MANUELLE->value,
+                'origine' => OrigineTransaction::MANUELLE->value,
 
-                'description' =>
-                    'Dépassement test',
+                'description' => 'Dépassement test',
             ]);
-
 
         $indicateurs =
             app(
@@ -331,13 +261,11 @@ class BudgetTest extends TestCase
                 $budget
             );
 
-
         $this->assertTrue(
             $indicateurs[
                 'est_depasse'
             ]
         );
-
 
         $this->assertSame(
             '100.000',
@@ -347,35 +275,27 @@ class BudgetTest extends TestCase
         );
     }
 
-
     public function test_user_cannot_delete_another_users_budget(): void
     {
         $user1 =
             User::factory()->create();
 
-
         $user2 =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $budget =
             $user1
                 ->budgets()
                 ->create([
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]);
-
 
         $this
             ->actingAs($user2)
@@ -388,31 +308,24 @@ class BudgetTest extends TestCase
             ->assertNotFound();
     }
 
-
     public function test_deleting_budget_uses_soft_delete(): void
     {
         $user =
             User::factory()->create();
 
-
         $categorie =
             $this->categorie();
-
 
         $budget =
             $user
                 ->budgets()
                 ->create([
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant_limite' =>
-                        '500.000',
+                    'montant_limite' => '500.000',
 
-                    'mois' =>
-                        '2026-10',
+                    'mois' => '2026-10',
                 ]);
-
 
         $this
             ->actingAs($user)
@@ -424,12 +337,10 @@ class BudgetTest extends TestCase
             )
             ->assertSessionHasNoErrors();
 
-
         $this->assertSoftDeleted(
             'budgets',
             [
-                'id' =>
-                    $budget->id,
+                'id' => $budget->id,
             ]
         );
     }

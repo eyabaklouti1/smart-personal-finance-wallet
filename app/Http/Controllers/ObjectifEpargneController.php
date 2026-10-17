@@ -16,9 +16,7 @@ class ObjectifEpargneController extends Controller
 {
     public function __construct(
         private readonly ObjectifEpargneService $objectifEpargneService
-    ) {
-    }
-
+    ) {}
 
     public function index(
         Request $request
@@ -31,31 +29,26 @@ class ObjectifEpargneController extends Controller
                 ->orderBy('date_limite')
                 ->paginate(10);
 
-
         $objectifs->through(
             function (ObjectifEpargne $objectif) {
 
                 return [
-                    'objectif' =>
-                        $objectif,
+                    'objectif' => $objectif,
 
-                    'progression' =>
-                        $this
-                            ->objectifEpargneService
-                            ->progression(
-                                $objectif
-                            ),
+                    'progression' => $this
+                        ->objectifEpargneService
+                        ->progression(
+                            $objectif
+                        ),
 
-                    'est_atteint' =>
-                        $this
-                            ->objectifEpargneService
-                            ->estAtteint(
-                                $objectif
-                            ),
+                    'est_atteint' => $this
+                        ->objectifEpargneService
+                        ->estAtteint(
+                            $objectif
+                        ),
                 ];
             }
         );
-
 
         return view(
             'objectifs-epargne.index',
@@ -63,14 +56,12 @@ class ObjectifEpargneController extends Controller
         );
     }
 
-
     public function create(): View
     {
         return view(
             'objectifs-epargne.create'
         );
     }
-
 
     public function store(
         StoreObjectifEpargneRequest $request
@@ -83,7 +74,6 @@ class ObjectifEpargneController extends Controller
                 $request->validated()
             );
 
-
         return redirect()
             ->route(
                 'objectifs-epargne.index'
@@ -93,7 +83,6 @@ class ObjectifEpargneController extends Controller
                 'Objectif d’épargne ajouté avec succès.'
             );
     }
-
 
     public function edit(
         Request $request,
@@ -108,13 +97,11 @@ class ObjectifEpargneController extends Controller
                     $id
                 );
 
-
         return view(
             'objectifs-epargne.edit',
             compact('objectif')
         );
     }
-
 
     public function update(
         UpdateObjectifEpargneRequest $request,
@@ -129,7 +116,6 @@ class ObjectifEpargneController extends Controller
                     $id
                 );
 
-
         $this
             ->objectifEpargneService
             ->update(
@@ -137,7 +123,6 @@ class ObjectifEpargneController extends Controller
                 $objectif,
                 $request->validated()
             );
-
 
         return redirect()
             ->route(
@@ -148,7 +133,6 @@ class ObjectifEpargneController extends Controller
                 'Objectif d’épargne modifié avec succès.'
             );
     }
-
 
     public function epargner(
         EpargnerObjectifRequest $request,
@@ -163,7 +147,6 @@ class ObjectifEpargneController extends Controller
                     $id
                 );
 
-
         $this
             ->objectifEpargneService
             ->epargner(
@@ -174,7 +157,6 @@ class ObjectifEpargneController extends Controller
                 )
             );
 
-
         return redirect()
             ->route(
                 'objectifs-epargne.index'
@@ -184,7 +166,6 @@ class ObjectifEpargneController extends Controller
                 'Montant épargné avec succès.'
             );
     }
-
 
     public function retirer(
         RetirerObjectifRequest $request,
@@ -199,7 +180,6 @@ class ObjectifEpargneController extends Controller
                     $id
                 );
 
-
         $this
             ->objectifEpargneService
             ->retirer(
@@ -210,7 +190,6 @@ class ObjectifEpargneController extends Controller
                 )
             );
 
-
         return redirect()
             ->route(
                 'objectifs-epargne.index'
@@ -220,7 +199,6 @@ class ObjectifEpargneController extends Controller
                 'Montant retiré de l’épargne avec succès.'
             );
     }
-
 
     public function destroy(
         Request $request,
@@ -235,14 +213,12 @@ class ObjectifEpargneController extends Controller
                     $id
                 );
 
-
         $this
             ->objectifEpargneService
             ->delete(
                 $request->user(),
                 $objectif
             );
-
 
         return redirect()
             ->route(

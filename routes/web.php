@@ -1,24 +1,19 @@
 <?php
 
 // sprint1
-use App\Http\Controllers\ProfileController;
-
-// sprint2
-use App\Http\Controllers\CategoriePersonnaliseeController;
 use App\Http\Controllers\Admin\CategorieGlobaleController;
-use App\Http\Controllers\TransactionController;
-
-// sprint3
-use App\Http\Controllers\BudgetController;
-use App\Http\Controllers\ObjectifEpargneController;
-
-// frontend
-use App\Http\Controllers\HomeController;
-
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
+// sprint2
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-
+use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CategoriePersonnaliseeController;
+// sprint3
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+// frontend
+use App\Http\Controllers\ObjectifEpargneController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TransactionController;
+use Illuminate\Support\Facades\Route;
 
 /* HOME */
 
@@ -26,7 +21,6 @@ Route::get(
     '/',
     [HomeController::class, 'index']
 )->name('home');
-
 
 // =========================================================
 // ESPACE UTILISATEUR
@@ -43,7 +37,6 @@ Route::middleware([
         [DashboardController::class, 'index']
     )->name('dashboard');
 
-
     // =====================================================
     // SPRINT 2 - CATÉGORIES PERSONNALISÉES
     // =====================================================
@@ -55,7 +48,6 @@ Route::middleware([
         'show',
     ]);
 
-
     Route::post(
         '/categories-personnalisees/quick-store',
         [
@@ -65,7 +57,6 @@ Route::middleware([
     )->name(
         'categories-personnalisees.quick-store'
     );
-
 
     // =====================================================
     // SPRINT 2 - TRANSACTIONS
@@ -78,7 +69,6 @@ Route::middleware([
         'show',
     ]);
 
-
     // =====================================================
     // SPRINT 3 - BUDGETS
     // =====================================================
@@ -90,14 +80,13 @@ Route::middleware([
         'show',
     ]);
 
-    //Sprint3- Objectifs d'epargne
+    // Sprint3- Objectifs d'epargne
     Route::resource(
         'objectifs-epargne',
         ObjectifEpargneController::class
     )->except([
         'show',
     ]);
-
 
     Route::post(
         '/objectifs-epargne/{id}/epargner',
@@ -108,7 +97,6 @@ Route::middleware([
     )->name(
         'objectifs-epargne.epargner'
     );
-
 
     Route::post(
         '/objectifs-epargne/{id}/retirer',
@@ -121,7 +109,6 @@ Route::middleware([
     );
 
 });
-
 
 // =========================================================
 // ESPACE ADMINISTRATEUR
@@ -140,7 +127,6 @@ Route::middleware([
     );
 
 });
-
 
 // =========================================================
 // CATÉGORIES GLOBALES
@@ -163,7 +149,6 @@ Route::middleware([
 
     });
 
-
 // =========================================================
 // PROFIL COMMUN UTILISATEUR / ADMINISTRATEUR
 // =========================================================
@@ -182,7 +167,6 @@ Route::middleware(
         'profile.edit'
     );
 
-
     Route::patch(
         '/profile',
         [
@@ -192,7 +176,6 @@ Route::middleware(
     )->name(
         'profile.update'
     );
-
 
     Route::delete(
         '/profile',
@@ -205,6 +188,5 @@ Route::middleware(
     );
 
 });
-
 
 require __DIR__.'/auth.php';

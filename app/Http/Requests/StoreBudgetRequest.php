@@ -14,7 +14,6 @@ class StoreBudgetRequest extends FormRequest
             ?? false;
     }
 
-
     public function rules(): array
     {
         return [
@@ -62,20 +61,20 @@ class StoreBudgetRequest extends FormRequest
                                     /*
                                      * Ou personnelle.
                                      */
-                                    ->orWhere(
-                                        function ($query) {
+                                        ->orWhere(
+                                            function ($query) {
 
-                                            $query
-                                                ->where(
-                                                    'type',
-                                                    TypeCategorie::PERSONNALISEE->value
-                                                )
-                                                ->where(
-                                                    'user_id',
-                                                    $this->user()->id
-                                                );
-                                        }
-                                    );
+                                                $query
+                                                    ->where(
+                                                        'type',
+                                                        TypeCategorie::PERSONNALISEE->value
+                                                    )
+                                                    ->where(
+                                                        'user_id',
+                                                        $this->user()->id
+                                                    );
+                                            }
+                                        );
                                 }
                             );
                     }
@@ -93,22 +92,20 @@ class StoreBudgetRequest extends FormRequest
                     'categorie_id'
                 )
                     ->where(
-                        fn ($query) =>
-                            $query
-                                ->where(
-                                    'user_id',
-                                    $this->user()->id
-                                )
-                                ->where(
-                                    'mois',
-                                    $this->input('mois')
-                                )
-                                ->whereNull(
-                                    'deleted_at'
-                                )
+                        fn ($query) => $query
+                            ->where(
+                                'user_id',
+                                $this->user()->id
+                            )
+                            ->where(
+                                'mois',
+                                $this->input('mois')
+                            )
+                            ->whereNull(
+                                'deleted_at'
+                            )
                     ),
             ],
-
 
             'montant_limite' => [
                 'required',
@@ -116,7 +113,6 @@ class StoreBudgetRequest extends FormRequest
                 'decimal:0,3',
                 'gt:0',
             ],
-
 
             /*
              * Format :
@@ -130,36 +126,25 @@ class StoreBudgetRequest extends FormRequest
         ];
     }
 
-
     public function messages(): array
     {
         return [
 
-            'categorie_id.required' =>
-                'La catégorie est obligatoire.',
+            'categorie_id.required' => 'La catégorie est obligatoire.',
 
-            'categorie_id.exists' =>
-                'La catégorie sélectionnée n’est pas disponible.',
+            'categorie_id.exists' => 'La catégorie sélectionnée n’est pas disponible.',
 
-            'categorie_id.unique' =>
-                'Un budget existe déjà pour cette catégorie et ce mois.',
+            'categorie_id.unique' => 'Un budget existe déjà pour cette catégorie et ce mois.',
 
+            'montant_limite.required' => 'Le montant limite est obligatoire.',
 
-            'montant_limite.required' =>
-                'Le montant limite est obligatoire.',
+            'montant_limite.gt' => 'Le montant limite doit être strictement positif.',
 
-            'montant_limite.gt' =>
-                'Le montant limite doit être strictement positif.',
+            'montant_limite.decimal' => 'Le montant limite ne peut pas contenir plus de 3 décimales.',
 
-            'montant_limite.decimal' =>
-                'Le montant limite ne peut pas contenir plus de 3 décimales.',
+            'mois.required' => 'Le mois est obligatoire.',
 
-
-            'mois.required' =>
-                'Le mois est obligatoire.',
-
-            'mois.regex' =>
-                'Le mois doit être au format AAAA-MM.',
+            'mois.regex' => 'Le mois doit être au format AAAA-MM.',
         ];
     }
 }

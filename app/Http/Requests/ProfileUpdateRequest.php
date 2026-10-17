@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -50,7 +48,7 @@ class ProfileUpdateRequest extends FormRequest
             ];
 
             $rules['solde'] = [
-                'prohibited', //solde  → non modifiable depuis le profil
+                'prohibited', // solde  → non modifiable depuis le profil
 
             ];
         } else {

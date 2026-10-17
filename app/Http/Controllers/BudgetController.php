@@ -16,9 +16,7 @@ class BudgetController extends Controller
     public function __construct(
         private readonly BudgetService $budgetService,
         private readonly CategorieAccessService $categorieAccessService
-    ) {
-    }
-
+    ) {}
 
     public function index(
         Request $request
@@ -33,7 +31,6 @@ class BudgetController extends Controller
                 ->orderByDesc('id')
                 ->paginate(10);
 
-
         /*
          * On prépare les calculs backend.
          *
@@ -43,26 +40,22 @@ class BudgetController extends Controller
             function (Budget $budget) {
 
                 return [
-                    'budget' =>
-                        $budget,
+                    'budget' => $budget,
 
-                    'indicateurs' =>
-                        $this
-                            ->budgetService
-                            ->indicators(
-                                $budget
-                            ),
+                    'indicateurs' => $this
+                        ->budgetService
+                        ->indicators(
+                            $budget
+                        ),
                 ];
             }
         );
-
 
         return view(
             'budgets.index',
             compact('budgets')
         );
     }
-
 
     public function create(
         Request $request
@@ -77,7 +70,6 @@ class BudgetController extends Controller
                 $request->user()
             );
 
-
         return view(
             'budgets.create',
             compact(
@@ -86,7 +78,6 @@ class BudgetController extends Controller
             )
         );
     }
-
 
     public function store(
         StoreBudgetRequest $request
@@ -99,7 +90,6 @@ class BudgetController extends Controller
                 $request->validated()
             );
 
-
         return redirect()
             ->route(
                 'budgets.index'
@@ -109,7 +99,6 @@ class BudgetController extends Controller
                 'Budget ajouté avec succès.'
             );
     }
-
 
     public function edit(
         Request $request,
@@ -125,7 +114,6 @@ class BudgetController extends Controller
                     $id
                 );
 
-
         [
             $globalCategories,
             $personalCategories,
@@ -134,7 +122,6 @@ class BudgetController extends Controller
             ->categoriesForUser(
                 $request->user()
             );
-
 
         return view(
             'budgets.edit',
@@ -145,7 +132,6 @@ class BudgetController extends Controller
             )
         );
     }
-
 
     public function update(
         UpdateBudgetRequest $request,
@@ -160,7 +146,6 @@ class BudgetController extends Controller
                     $id
                 );
 
-
         $this
             ->budgetService
             ->update(
@@ -168,7 +153,6 @@ class BudgetController extends Controller
                 $budget,
                 $request->validated()
             );
-
 
         return redirect()
             ->route(
@@ -179,7 +163,6 @@ class BudgetController extends Controller
                 'Budget modifié avec succès.'
             );
     }
-
 
     public function destroy(
         Request $request,
@@ -194,14 +177,12 @@ class BudgetController extends Controller
                     $id
                 );
 
-
         $this
             ->budgetService
             ->delete(
                 $request->user(),
                 $budget
             );
-
 
         return redirect()
             ->route(

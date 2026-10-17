@@ -14,21 +14,16 @@ class TransactionBalanceTest extends TestCase
 {
     use RefreshDatabase;
 
-
     private function globalCategory(): Categorie
     {
         return Categorie::create([
-            'nom' =>
-                'Catégorie test',
+            'nom' => 'Catégorie test',
 
-            'type' =>
-                TypeCategorie::GLOBALE->value,
+            'type' => TypeCategorie::GLOBALE->value,
 
-            'user_id' =>
-                null,
+            'user_id' => null,
         ]);
     }
-
 
     /**
      * Une dépense inférieure au solde
@@ -38,14 +33,11 @@ class TransactionBalanceTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '500.000',
+                'solde' => '500.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $response =
             $this
@@ -55,53 +47,41 @@ class TransactionBalanceTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'montant' =>
-                            '200.000',
+                        'montant' => '200.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
 
-                        'description' =>
-                            'Courses',
+                        'description' => 'Courses',
                     ]
                 );
-
 
         $response
             ->assertSessionHasNoErrors();
 
-
         $this->assertDatabaseHas(
             'transactions',
             [
-                'user_id' =>
-                    $user->id,
+                'user_id' => $user->id,
 
-                'montant' =>
-                    '200.000',
+                'montant' => '200.000',
             ]
         );
-
 
         $solde =
             app(
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '300.000',
             (string) $solde
         );
     }
-
 
     /**
      * Une dépense supérieure au solde
@@ -111,14 +91,11 @@ class TransactionBalanceTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '500.000',
+                'solde' => '500.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $response =
             $this
@@ -128,40 +105,31 @@ class TransactionBalanceTest extends TestCase
                         'transactions.store'
                     ),
                     [
-                        'montant' =>
-                            '700.000',
+                        'montant' => '700.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
 
-                        'description' =>
-                            'Achat impossible',
+                        'description' => 'Achat impossible',
                     ]
                 );
-
 
         $response
             ->assertSessionHasErrors([
                 'montant',
             ]);
 
-
         $this->assertDatabaseMissing(
             'transactions',
             [
-                'description' =>
-                    'Achat impossible',
+                'description' => 'Achat impossible',
             ]
         );
     }
-
 
     /**
      * Une dépense exactement égale au solde
@@ -171,14 +139,11 @@ class TransactionBalanceTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '500.000',
+                'solde' => '500.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $this
             ->actingAs($user)
@@ -187,38 +152,30 @@ class TransactionBalanceTest extends TestCase
                     'transactions.store'
                 ),
                 [
-                    'montant' =>
-                        '500.000',
+                    'montant' => '500.000',
 
-                    'date' =>
-                        now()
-                            ->toDateString(),
+                    'date' => now()
+                        ->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'description' =>
-                        'Tout le solde',
+                    'description' => 'Tout le solde',
                 ]
             )
             ->assertSessionHasNoErrors();
-
 
         $solde =
             app(
                 FinancialOverviewService::class
             )->currentBalance($user);
 
-
         $this->assertSame(
             '0.000',
             (string) $solde
         );
     }
-
 
     /**
      * Une modification ne peut pas
@@ -228,36 +185,27 @@ class TransactionBalanceTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '500.000',
+                'solde' => '500.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'montant' =>
-                        '100.000',
+                    'montant' => '100.000',
 
-                    'date' =>
-                        now()
-                            ->toDateString(),
+                    'date' => now()
+                        ->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'description' =>
-                        'Courses',
+                    'description' => 'Courses',
                 ]);
-
 
         /*
          * Solde actuel :
@@ -280,33 +228,25 @@ class TransactionBalanceTest extends TestCase
                         $transaction->id
                     ),
                     [
-                        'montant' =>
-                            '600.000',
+                        'montant' => '600.000',
 
-                        'date' =>
-                            now()
-                                ->toDateString(),
+                        'date' => now()
+                            ->toDateString(),
 
-                        'type' =>
-                            TypeTransaction::DEPENSE->value,
+                        'type' => TypeTransaction::DEPENSE->value,
 
-                        'categorie_id' =>
-                            $categorie->id,
+                        'categorie_id' => $categorie->id,
 
-                        'description' =>
-                            'Courses modifiées',
+                        'description' => 'Courses modifiées',
                     ]
                 );
-
 
         $response
             ->assertSessionHasErrors([
                 'montant',
             ]);
 
-
         $transaction->refresh();
-
 
         /*
          * L'ancienne valeur doit
@@ -318,7 +258,6 @@ class TransactionBalanceTest extends TestCase
         );
     }
 
-
     /**
      * Supprimer un revenu doit être refusé
      * si cela produit un solde négatif.
@@ -327,57 +266,42 @@ class TransactionBalanceTest extends TestCase
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '0.000',
+                'solde' => '0.000',
             ]);
-
 
         $categorie =
             $this->globalCategory();
-
 
         $revenu =
             $user
                 ->transactions()
                 ->create([
-                    'montant' =>
-                        '1000.000',
+                    'montant' => '1000.000',
 
-                    'date' =>
-                        now()
-                            ->toDateString(),
+                    'date' => now()
+                        ->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::REVENU->value,
+                    'type' => TypeTransaction::REVENU->value,
 
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'description' =>
-                        'Salaire',
+                    'description' => 'Salaire',
                 ]);
-
 
         $user
             ->transactions()
             ->create([
-                'montant' =>
-                    '800.000',
+                'montant' => '800.000',
 
-                'date' =>
-                    now()
-                        ->toDateString(),
+                'date' => now()
+                    ->toDateString(),
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'description' =>
-                    'Dépense',
+                'description' => 'Dépense',
             ]);
-
 
         /*
          * Avant suppression :
@@ -398,12 +322,10 @@ class TransactionBalanceTest extends TestCase
                     )
                 );
 
-
         $response
             ->assertSessionHasErrors([
                 'transaction',
             ]);
-
 
         /*
          * Le revenu doit toujours
@@ -412,8 +334,7 @@ class TransactionBalanceTest extends TestCase
         $this->assertDatabaseHas(
             'transactions',
             [
-                'id' =>
-                    $revenu->id,
+                'id' => $revenu->id,
             ]
         );
     }

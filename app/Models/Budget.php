@@ -11,14 +11,12 @@ class Budget extends Model
 {
     use HasFactory, SoftDeletes;
 
-
     protected $fillable = [
         'user_id',
         'categorie_id',
         'montant_limite',
         'mois',
     ];
-
 
     protected function casts(): array
     {
@@ -27,7 +25,6 @@ class Budget extends Model
         ];
     }
 
-
     public function utilisateur(): BelongsTo
     {
         return $this->belongsTo(
@@ -35,7 +32,6 @@ class Budget extends Model
             'user_id'
         );
     }
-
 
     public function categorie(): BelongsTo
     {

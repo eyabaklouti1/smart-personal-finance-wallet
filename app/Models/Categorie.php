@@ -16,7 +16,6 @@ class Categorie extends Model
     public const NOM_CATEGORIE_EPARGNE =
         'Objectif d’épargne';
 
-
     protected $fillable = [
         'nom',
         'type',
@@ -24,18 +23,14 @@ class Categorie extends Model
         'is_system',
     ];
 
-
     protected function casts(): array
     {
         return [
-            'type' =>
-                TypeCategorie::class,
+            'type' => TypeCategorie::class,
 
-            'is_system' =>
-                'boolean',
+            'is_system' => 'boolean',
         ];
     }
-
 
     public function utilisateur(): BelongsTo
     {
@@ -45,14 +40,12 @@ class Categorie extends Model
         );
     }
 
-
     public function transactions(): HasMany
     {
         return $this->hasMany(
             Transaction::class
         );
     }
-
 
     public function budgets(): HasMany
     {
@@ -61,20 +54,17 @@ class Categorie extends Model
         );
     }
 
-
     public function estGlobale(): bool
     {
         return $this->type ===
             TypeCategorie::GLOBALE;
     }
 
-
     public function estPersonnalisee(): bool
     {
         return $this->type ===
             TypeCategorie::PERSONNALISEE;
     }
-
 
     public function estSysteme(): bool
     {

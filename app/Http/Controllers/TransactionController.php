@@ -2,27 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\TypeCategorie;
+use App\Enums\OrigineTransaction;
 use App\Enums\TypeTransaction;
 use App\Http\Requests\StoreTransactionRequest;
 use App\Http\Requests\UpdateTransactionRequest;
-use App\Models\Categorie;
 use App\Models\User;
+use App\Services\CategorieAccessService;
 use App\Services\FinancialOverviewService;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
     public function __construct(
-        private readonly FinancialOverviewService $financialOverviewService
-    ) {
-    }
-
+        private readonly FinancialOverviewService $financialOverviewService,
+        private readonly CategorieAccessService $categorieAccessService
+    ) {}
 
     /**
      * Historique des transactions.
@@ -31,21 +29,26 @@ class TransactionController extends Controller
     {
         $user = $request->user();
 
-
         /*
         |--------------------------------------------------------------------------
         | Requête de base
         |--------------------------------------------------------------------------
         |
-        | On part toujours des transactions
+        | On récupère uniquement les transactions
         | appartenant à l'utilisateur connecté.
+        |
+        | Les transactions manuelles ET les transactions
+        | automatiques d'épargne restent visibles
+        | dans l'historique.
         |
         */
 
         $query = $user
             ->transactions()
-            ->with('categorie');
-
+            ->with([
+                'categorie',
+                'objectifEpargne',
+            ]);
 
         /*
         |--------------------------------------------------------------------------
@@ -59,24 +62,22 @@ class TransactionController extends Controller
                 (string) $request->input('q')
             );
 
-
             $query->where(
                 function ($q) use ($search) {
 
                     $q->where(
                         'description',
                         'like',
-                        '%' . $search . '%'
+                        '%'.$search.'%'
                     )
-                    ->orWhere(
-                        'montant',
-                        'like',
-                        '%' . $search . '%'
-                    );
+                        ->orWhere(
+                            'montant',
+                            'like',
+                            '%'.$search.'%'
+                        );
                 }
             );
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -88,7 +89,6 @@ class TransactionController extends Controller
             'periode',
             'tout'
         );
-
 
         if ($periode === 'mois') {
 
@@ -103,7 +103,6 @@ class TransactionController extends Controller
                 );
         }
 
-
         if ($periode === '3_mois') {
 
             $query->whereDate(
@@ -115,7 +114,6 @@ class TransactionController extends Controller
             );
         }
 
-
         if ($periode === 'annee') {
 
             $query->whereYear(
@@ -123,7 +121,6 @@ class TransactionController extends Controller
                 now()->year
             );
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -141,7 +138,6 @@ class TransactionController extends Controller
             );
         }
 
-
         /*
         |--------------------------------------------------------------------------
         | Filtre type
@@ -156,16 +152,21 @@ class TransactionController extends Controller
             );
         }
 
-
         /*
         |--------------------------------------------------------------------------
         | Résumé dynamique des résultats filtrés
         |--------------------------------------------------------------------------
+        |
+        | Ici on conserve toutes les transactions,
+        | y compris celles liées à l'épargne.
+        |
+        | Cela permet au bilan filtré de correspondre
+        | exactement aux mouvements affichés.
+        |
         */
 
         $transactionsCount =
             (clone $query)->count();
-
 
         $totalRevenus =
             (clone $query)
@@ -175,7 +176,6 @@ class TransactionController extends Controller
                 )
                 ->sum('montant');
 
-
         $totalDepenses =
             (clone $query)
                 ->where(
@@ -184,29 +184,25 @@ class TransactionController extends Controller
                 )
                 ->sum('montant');
 
-
         $balanceDecimal =
             BigDecimal::of(
                 (string) ($totalRevenus ?? '0')
             )
-            ->minus(
-                BigDecimal::of(
-                    (string) ($totalDepenses ?? '0')
+                ->minus(
+                    BigDecimal::of(
+                        (string) ($totalDepenses ?? '0')
+                    )
                 )
-            )
-            ->toScale(3);
-
+                ->toScale(3);
 
         $balance =
             (string) $balanceDecimal;
-
 
         $balanceIsPositive =
             $balanceDecimal
                 ->isGreaterThanOrEqualTo(
                     BigDecimal::zero()
                 );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -221,18 +217,26 @@ class TransactionController extends Controller
                 ->paginate(10)
                 ->withQueryString();
 
-
         /*
         |--------------------------------------------------------------------------
-        | Catégories disponibles
+        | Catégories accessibles
         |--------------------------------------------------------------------------
+        |
+        | Le service exclut automatiquement :
+        |
+        | - les catégories appartenant à un autre user
+        | - les catégories système
+        |
         */
 
         [
             $globalCategories,
             $personalCategories,
-        ] = $this->categoriesFor($user);
-
+        ] = $this
+            ->categorieAccessService
+            ->categoriesForUser(
+                $user
+            );
 
         return view(
             'transactions.index',
@@ -247,7 +251,6 @@ class TransactionController extends Controller
         );
     }
 
-
     /**
      * Formulaire d'ajout.
      */
@@ -256,10 +259,11 @@ class TransactionController extends Controller
         [
             $globalCategories,
             $personalCategories,
-        ] = $this->categoriesFor(
-            $request->user()
-        );
-
+        ] = $this
+            ->categorieAccessService
+            ->categoriesForUser(
+                $request->user()
+            );
 
         return view(
             'transactions.create',
@@ -270,9 +274,8 @@ class TransactionController extends Controller
         );
     }
 
-
     /**
-     * Ajouter une transaction.
+     * Ajouter une transaction manuelle.
      */
     public function store(
         StoreTransactionRequest $request
@@ -281,7 +284,6 @@ class TransactionController extends Controller
         $validated =
             $request->validated();
 
-
         DB::transaction(
             function () use (
                 $request,
@@ -289,8 +291,7 @@ class TransactionController extends Controller
             ) {
 
                 /*
-                 * On verrouille l'utilisateur
-                 * pendant l'opération financière.
+                 * Verrouillage utilisateur.
                  */
                 $user =
                     User::query()
@@ -300,17 +301,23 @@ class TransactionController extends Controller
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
-                 * Vérification catégorie.
+                 * Vérifier que la catégorie
+                 * appartient bien aux catégories
+                 * utilisables par cet utilisateur.
+                 *
+                 * La catégorie système
+                 * "Objectif d'épargne"
+                 * est automatiquement refusée.
                  */
-                $this->ensureCategoryAccessible(
-                    $user,
-                    (int) $validated[
-                        'categorie_id'
-                    ]
-                );
-
+                $this
+                    ->categorieAccessService
+                    ->findAccessibleForUser(
+                        $user,
+                        (int) $validated[
+                            'categorie_id'
+                        ]
+                    );
 
                 /*
                  * Vérification financière.
@@ -320,30 +327,42 @@ class TransactionController extends Controller
                     ->ensureCanCreate(
                         $user,
                         $validated['type'],
-                        (string) $validated['montant']
+                        (string) $validated[
+                            'montant'
+                        ]
                     );
 
-
                 /*
-                 * Création de la transaction.
+                 * Une transaction créée depuis
+                 * ce CRUD est TOUJOURS manuelle.
+                 *
+                 * Le frontend ne décide jamais
+                 * de l'origine.
                  */
                 $user
                     ->transactions()
                     ->create(
-                        $validated
+                        array_merge(
+                            $validated,
+                            [
+                                'origine' => OrigineTransaction::MANUELLE->value,
+
+                                'objectif_epargne_id' => null,
+                            ]
+                        )
                     );
             }
         );
 
-
         return redirect()
-            ->route('transactions.index')
+            ->route(
+                'transactions.index'
+            )
             ->with(
                 'success',
                 'Transaction ajoutée avec succès.'
             );
     }
-
 
     /**
      * Formulaire de modification.
@@ -353,20 +372,32 @@ class TransactionController extends Controller
         string $id
     ): View {
 
+        /*
+         * IMPORTANT Sprint 3 :
+         *
+         * seules les transactions MANUELLES
+         * peuvent être modifiées.
+         *
+         * Une transaction générée automatiquement
+         * par un objectif d'épargne donne 404.
+         */
         $transaction =
             $request
                 ->user()
                 ->transactions()
-                ->findOrFail($id);
-
+                ->manuelles()
+                ->findOrFail(
+                    $id
+                );
 
         [
             $globalCategories,
             $personalCategories,
-        ] = $this->categoriesFor(
-            $request->user()
-        );
-
+        ] = $this
+            ->categorieAccessService
+            ->categoriesForUser(
+                $request->user()
+            );
 
         return view(
             'transactions.edit',
@@ -378,7 +409,6 @@ class TransactionController extends Controller
         );
     }
 
-
     /**
      * Enregistrer la modification.
      */
@@ -389,7 +419,6 @@ class TransactionController extends Controller
 
         $validated =
             $request->validated();
-
 
         DB::transaction(
             function () use (
@@ -409,27 +438,33 @@ class TransactionController extends Controller
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
-                 * La transaction doit appartenir
-                 * à l'utilisateur connecté.
+                 * IMPORTANT Sprint 3 :
+                 *
+                 * seules les transactions
+                 * manuelles sont modifiables.
                  */
                 $transaction =
                     $user
                         ->transactions()
-                        ->findOrFail($id);
-
+                        ->manuelles()
+                        ->whereKey(
+                            $id
+                        )
+                        ->lockForUpdate()
+                        ->firstOrFail();
 
                 /*
                  * Vérification catégorie.
                  */
-                $this->ensureCategoryAccessible(
-                    $user,
-                    (int) $validated[
-                        'categorie_id'
-                    ]
-                );
-
+                $this
+                    ->categorieAccessService
+                    ->findAccessibleForUser(
+                        $user,
+                        (int) $validated[
+                            'categorie_id'
+                        ]
+                    );
 
                 /*
                  * Vérification du futur solde.
@@ -440,12 +475,17 @@ class TransactionController extends Controller
                         $user,
                         $transaction,
                         $validated['type'],
-                        (string) $validated['montant']
+                        (string) $validated[
+                            'montant'
+                        ]
                     );
 
-
                 /*
-                 * Modification.
+                 * Modification uniquement
+                 * des données validées.
+                 *
+                 * origine et objectif_epargne_id
+                 * restent donc intacts.
                  */
                 $transaction->update(
                     $validated
@@ -453,18 +493,18 @@ class TransactionController extends Controller
             }
         );
 
-
         return redirect()
-            ->route('transactions.index')
+            ->route(
+                'transactions.index'
+            )
             ->with(
                 'success',
                 'Transaction modifiée avec succès.'
             );
     }
 
-
     /**
-     * Supprimer une transaction.
+     * Supprimer une transaction manuelle.
      */
     public function destroy(
         Request $request,
@@ -488,20 +528,25 @@ class TransactionController extends Controller
                         ->lockForUpdate()
                         ->firstOrFail();
 
-
                 /*
-                 * La transaction doit appartenir
-                 * à l'utilisateur connecté.
+                 * IMPORTANT Sprint 3 :
+                 *
+                 * une transaction automatique liée
+                 * à un objectif d'épargne ne peut
+                 * jamais être supprimée directement.
                  */
                 $transaction =
                     $user
                         ->transactions()
-                        ->findOrFail($id);
-
+                        ->manuelles()
+                        ->whereKey(
+                            $id
+                        )
+                        ->lockForUpdate()
+                        ->firstOrFail();
 
                 /*
-                 * Vérification financière
-                 * avant suppression.
+                 * Vérification financière.
                  */
                 $this
                     ->financialOverviewService
@@ -510,167 +555,23 @@ class TransactionController extends Controller
                         $transaction
                     );
 
-
                 /*
-                 * Suppression.
+                 * Transaction utilise SoftDeletes.
                  *
-                 * Pour le moment il s'agit encore
-                 * d'une suppression normale.
-                 * SoftDeletes sera traité séparément.
+                 * L'historique reste donc
+                 * conservé en base.
                  */
                 $transaction->delete();
             }
         );
 
-
         return redirect()
-            ->route('transactions.index')
+            ->route(
+                'transactions.index'
+            )
             ->with(
                 'success',
                 'Transaction supprimée avec succès.'
             );
-    }
-
-
-    /**
-     * Retourne les catégories accessibles
-     * à l'utilisateur.
-     */
-    private function categoriesFor(
-        User $user
-    ): array {
-
-        /*
-        |--------------------------------------------------------------------------
-        | Catégories globales
-        |--------------------------------------------------------------------------
-        |
-        | Une catégorie globale valide :
-        |
-        | type = GLOBALE
-        | user_id = NULL
-        |
-        */
-
-        $globalCategories =
-            Categorie::query()
-                ->where(
-                    'type',
-                    TypeCategorie::GLOBALE->value
-                )
-                ->whereNull('user_id')
-                ->orderBy('nom')
-                ->get();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Catégories personnelles
-        |--------------------------------------------------------------------------
-        |
-        | Une catégorie personnelle :
-        |
-        | type = PERSONNALISEE
-        | user_id = utilisateur connecté
-        |
-        */
-
-        $personalCategories =
-            Categorie::query()
-                ->where(
-                    'type',
-                    TypeCategorie::PERSONNALISEE->value
-                )
-                ->where(
-                    'user_id',
-                    $user->id
-                )
-                ->orderBy('nom')
-                ->get();
-
-
-        /*
-         * IMPORTANT :
-         *
-         * Tableau numérique.
-         *
-         * Tous les appels doivent donc utiliser :
-         *
-         * [
-         *     $globalCategories,
-         *     $personalCategories,
-         * ] = $this->categoriesFor(...);
-         */
-
-        return [
-            $globalCategories,
-            $personalCategories,
-        ];
-    }
-
-
-    /**
-     * Vérifie qu'une catégorie est
-     * accessible à l'utilisateur.
-     */
-    private function ensureCategoryAccessible(
-        User $user,
-        int $categorieId
-    ): void {
-
-        /*
-        |--------------------------------------------------------------------------
-        | Catégorie globale valide
-        |--------------------------------------------------------------------------
-        */
-
-        $globalExists =
-            Categorie::query()
-                ->whereKey(
-                    $categorieId
-                )
-                ->where(
-                    'type',
-                    TypeCategorie::GLOBALE->value
-                )
-                ->whereNull('user_id')
-                ->exists();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Catégorie personnelle du user
-        |--------------------------------------------------------------------------
-        */
-
-        $personalExists =
-            $user
-                ->categories()
-                ->whereKey(
-                    $categorieId
-                )
-                ->where(
-                    'type',
-                    TypeCategorie::PERSONNALISEE->value
-                )
-                ->exists();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Refus
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            !$globalExists
-            && !$personalExists
-        ) {
-
-            throw ValidationException::withMessages([
-                'categorie_id' =>
-                    'La catégorie sélectionnée n’est pas disponible.',
-            ]);
-        }
     }
 }

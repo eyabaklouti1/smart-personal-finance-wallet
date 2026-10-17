@@ -12,25 +12,21 @@ return new class extends Migration
 
             $table->id();
 
-
             $table
                 ->foreignId('user_id')
                 ->constrained('users')
                 ->cascadeOnDelete();
-
 
             $table
                 ->foreignId('categorie_id')
                 ->constrained('categories')
                 ->restrictOnDelete();
 
-
             $table->decimal(
                 'montant_limite',
                 15,
                 3
             );
-
 
             /*
              * Format :
@@ -44,11 +40,9 @@ return new class extends Migration
                 7
             );
 
-
             $table->timestamps();
 
             $table->softDeletes();
-
 
             /*
              * Optimise les recherches par
@@ -65,7 +59,6 @@ return new class extends Migration
 
         });
     }
-
 
     public function down(): void
     {

@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\TypeCategorie;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateCategorieGlobaleRequest extends FormRequest
@@ -28,18 +27,17 @@ class UpdateCategorieGlobaleRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-            Rule::unique(
+                Rule::unique(
                     'categories',
                     'nom'
                 )
                     ->where(
-                        fn ($query) =>
-                            $query
-                                ->where(
-                                    'type',
-                                    TypeCategorie::GLOBALE->value
-                                )
-                                ->whereNull('user_id')
+                        fn ($query) => $query
+                            ->where(
+                                'type',
+                                TypeCategorie::GLOBALE->value
+                            )
+                            ->whereNull('user_id')
                     )
                     ->ignore(
                         $this->route(
@@ -49,14 +47,13 @@ class UpdateCategorieGlobaleRequest extends FormRequest
             ],
         ];
     }
+
     public function messages(): array
     {
         return [
-            'nom.required' =>
-                'Le nom de la catégorie est obligatoire.',
+            'nom.required' => 'Le nom de la catégorie est obligatoire.',
 
-            'nom.unique' =>
-                'Cette catégorie existe déjà dans la liste des catégories globales.',
+            'nom.unique' => 'Cette catégorie existe déjà dans la liste des catégories globales.',
         ];
     }
 }

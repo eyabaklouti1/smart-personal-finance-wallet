@@ -26,7 +26,6 @@ return new class extends Migration
                     ->after('type')
                     ->index();
 
-
                 /*
                  * NULL pour une transaction normale.
                  *
@@ -43,7 +42,6 @@ return new class extends Migration
                         'objectifs_epargne'
                     )
                     ->restrictOnDelete();
-
 
                 /*
                  * Index utile pour les calculs
@@ -62,7 +60,6 @@ return new class extends Migration
         );
     }
 
-
     public function down(): void
     {
         Schema::table(
@@ -73,11 +70,9 @@ return new class extends Migration
                     'transactions_budget_lookup_index'
                 );
 
-
                 $table->dropConstrainedForeignId(
                     'objectif_epargne_id'
                 );
-
 
                 $table->dropColumn(
                     'origine'

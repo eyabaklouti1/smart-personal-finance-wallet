@@ -12,7 +12,6 @@ class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_user_can_update_password(): void
     {
         $user = User::factory()->create([
@@ -42,7 +41,6 @@ class PasswordUpdateTest extends TestCase
             )
         );
     }
-
 
     public function test_user_cannot_update_password_with_wrong_current_password(): void
     {
@@ -74,7 +72,6 @@ class PasswordUpdateTest extends TestCase
             )
         );
     }
-
 
     public function test_admin_can_update_password(): void
     {
@@ -120,7 +117,6 @@ class PasswordUpdateTest extends TestCase
             $admin->solde
         );
     }
-
 
     public function test_admin_cannot_update_password_with_wrong_current_password(): void
     {

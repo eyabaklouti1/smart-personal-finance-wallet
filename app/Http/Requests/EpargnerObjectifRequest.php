@@ -12,7 +12,6 @@ class EpargnerObjectifRequest extends FormRequest
             ?? false;
     }
 
-
     public function rules(): array
     {
         return [
@@ -25,12 +24,10 @@ class EpargnerObjectifRequest extends FormRequest
         ];
     }
 
-
     public function messages(): array
     {
         return [
-            'montant.gt' =>
-                'Le montant à épargner doit être strictement positif.',
+            'montant.gt' => 'Le montant à épargner doit être strictement positif.',
         ];
     }
 }
