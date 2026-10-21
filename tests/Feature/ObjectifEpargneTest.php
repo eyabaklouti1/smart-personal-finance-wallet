@@ -504,4 +504,75 @@ class ObjectifEpargneTest extends TestCase
             )
         );
     }
+    public function test_user_can_view_own_goal_details(): void
+{
+    $user =
+        User::factory()->create();
+
+    $objectif =
+        $user
+            ->objectifsEpargne()
+            ->create([
+                'nom' =>
+                    'PC Gaming',
+
+                'montant_cible' =>
+                    '2000.000',
+
+                'date_limite' =>
+                    '2026-12-31',
+            ]);
+
+
+    $this
+        ->actingAs($user)
+        ->get(
+            route(
+                'objectifs-epargne.show',
+                $objectif->id
+            )
+        )
+        ->assertOk()
+        ->assertSee(
+            'PC Gaming'
+        )
+        ->assertSee(
+            'Historique des mouvements'
+        );
+}
+
+public function test_user_cannot_view_another_users_goal(): void
+{
+    $user =
+        User::factory()->create();
+
+    $otherUser =
+        User::factory()->create();
+
+
+    $objectif =
+        $otherUser
+            ->objectifsEpargne()
+            ->create([
+                'nom' =>
+                    'Objectif privé',
+
+                'montant_cible' =>
+                    '2000.000',
+
+                'date_limite' =>
+                    '2026-12-31',
+            ]);
+
+
+    $this
+        ->actingAs($user)
+        ->get(
+            route(
+                'objectifs-epargne.show',
+                $objectif->id
+            )
+        )
+        ->assertNotFound();
+}
 }

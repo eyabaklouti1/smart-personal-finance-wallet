@@ -569,4 +569,29 @@ class ObjectifEpargneService
             (string) ($value ?? '0')
         )->toScale(3);
     }
+
+
+    public function montantRestant(
+    ObjectifEpargne $objectif
+    ): string {
+        $cible =
+            BigDecimal::of(
+                $objectif->montant_cible
+            );
+
+        $actuel =
+            BigDecimal::of(
+                $objectif->montant_actuel
+            );
+
+        $restant =
+            $cible->minus($actuel);
+
+        if ($restant->isNegative()) {
+            $restant = BigDecimal::zero();
+        }
+
+        return (string) $restant;
+    }
+
 }

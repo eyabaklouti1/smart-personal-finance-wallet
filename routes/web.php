@@ -84,9 +84,7 @@ Route::middleware([
     Route::resource(
         'objectifs-epargne',
         ObjectifEpargneController::class
-    )->except([
-        'show',
-    ]);
+    );
 
     Route::post(
         '/objectifs-epargne/{id}/epargner',
