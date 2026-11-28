@@ -162,4 +162,32 @@ class ProfileTest extends TestCase
             $admin->solde
         );
     }
+
+    public function test_user_cannot_modify_reference_balance_from_profile(): void
+    {
+        $user = User::factory()->create([
+            'role' => RoleEnum::UTILISATEUR,
+            'solde' => '500.000',
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->patch(
+                route('profile.update'),
+                [
+                    'nom' => $user->nom,
+                    'prenom' => $user->prenom,
+                    'email' => $user->email,
+                    'revenu_mensuel' => '3000.000',
+                    'solde' => '999999.000',
+                ]
+            )
+            ->assertSessionHasErrors('solde');
+
+        $this->assertSame(
+            '500.000',
+            $user->refresh()->solde
+        );
+    }
+
 }

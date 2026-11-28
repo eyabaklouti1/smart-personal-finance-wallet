@@ -21,6 +21,13 @@ class CategorieGlobaleController extends Controller
                 TypeCategorie::GLOBALE->value
             )
             ->whereNull('user_id')
+            ->withCount([
+                'transactions' => fn ($query) =>
+                    $query->withTrashed(),
+
+                'budgets' => fn ($query) =>
+                    $query->withTrashed(),
+            ])
             ->orderBy('nom')
             ->paginate(15);
 

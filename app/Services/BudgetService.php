@@ -325,36 +325,30 @@ class BudgetService
      * Le frontend choisira ensuite
      * les couleurs.
      */
-    private function niveau(
-        BigDecimal $progression
-    ): string {
+   
+private function niveau(
+    BigDecimal $progression
+): string {
 
-        if (
-            $progression->compareTo(
-                BigDecimal::of('100')
-            ) > 0
-        ) {
-            return 'depasse';
-        }
-
-        if (
-            $progression->compareTo(
-                BigDecimal::of('80')
-            ) > 0
-        ) {
-            return 'eleve';
-        }
-
-        if (
-            $progression->compareTo(
-                BigDecimal::of('50')
-            ) >= 0
-        ) {
-            return 'attention';
-        }
-
-        return 'confortable';
+    if ($progression->compareTo(BigDecimal::of('100')) > 0) {
+        return 'depasse';
     }
+
+    if ($progression->compareTo(BigDecimal::of('100')) === 0) {
+        return 'atteint';
+    }
+
+    if ($progression->compareTo(BigDecimal::of('80')) > 0) {
+        return 'eleve';
+    }
+
+    if ($progression->compareTo(BigDecimal::of('50')) >= 0) {
+        return 'attention';
+    }
+
+    return 'confortable';
+}
+
 
     /**
      * Un seul budget actif

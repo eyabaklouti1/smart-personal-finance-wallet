@@ -210,55 +210,35 @@
                          */
                         $progressClass =
                             match ($niveau) {
-
-                                'depasse' =>
-                                    'bg-danger',
-
-                                'eleve' =>
-                                    'bg-danger',
-
-                                'attention' =>
-                                    'bg-saffron',
-
-                                default =>
-                                    'bg-primary',
+                                'depasse' => 'bg-danger',
+                                'atteint' => 'bg-danger',
+                                'eleve' => 'bg-danger',
+                                'attention' => 'bg-saffron',
+                                default => 'bg-primary',
                             };
 
 
                         /*
                          * Badge de statut.
                          */
+                        
                         $statusClasses =
-                            match ($niveau) {
-
-                                'depasse' =>
-                                    'bg-danger-soft text-danger',
-
-                                'eleve' =>
-                                    'bg-danger-soft text-danger',
-
-                                'attention' =>
-                                    'bg-saffron-soft text-saffron',
-
-                                default =>
-                                    'bg-primary-soft text-primary',
-                            };
+                                match ($niveau) {
+                                    'depasse' => 'bg-danger-soft text-danger',
+                                    'atteint' => 'bg-danger-soft text-danger',
+                                    'eleve' => 'bg-danger-soft text-danger',
+                                    'attention' => 'bg-saffron-soft text-saffron',
+                                    default => 'bg-primary-soft text-primary',
+                                };
 
 
                         $statusLabel =
                             match ($niveau) {
-
-                                'depasse' =>
-                                    'Budget dépassé',
-
-                                'eleve' =>
-                                    'Niveau élevé',
-
-                                'attention' =>
-                                    'Attention',
-
-                                default =>
-                                    'Situation confortable',
+                                'depasse' => 'Budget dépassé',
+                                'atteint' => 'Budget atteint',
+                                'eleve' => 'Niveau élevé',
+                                'attention' => 'Attention',
+                                default => 'Situation confortable',
                             };
 
 

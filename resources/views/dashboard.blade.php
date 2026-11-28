@@ -415,6 +415,7 @@
 
 
 
+                
                 @forelse ($latestTransactions as $transaction)
 
                     @php
@@ -425,10 +426,19 @@
                                 : $transaction->type;
 
                         $isRevenu =
-                            $typeValue
-                            === \App\Enums\TypeTransaction::REVENU->value;
+                            $typeValue === \App\Enums\TypeTransaction::REVENU->value;
+
+                        // Détecter les transactions automatiques d'épargne
+                        $origine =
+                            $transaction->origine instanceof \BackedEnum
+                                ? $transaction->origine->value
+                                : $transaction->origine;
+
+                        $isAutomatic =
+                            $origine === \App\Enums\OrigineTransaction::OBJECTIF_EPARGNE->value;
 
                     @endphp
+
 
 
                     <div
@@ -446,20 +456,36 @@
 
                         <div>
 
-                            <p
-                                class="
-                                    font-medium
-                                    text-ink
-                                "
-                            >
-                                {{ $transaction->description
-                                    ?: (
-                                        $isRevenu
-                                            ? 'Revenu'
-                                            : 'Dépense'
-                                    )
-                                }}
-                            </p>
+                            
+                            <div class="flex flex-wrap items-center gap-2">
+
+                                <p class="font-medium text-ink">
+                                    {{ $transaction->description
+                                        ?: ($isRevenu ? 'Revenu' : 'Dépense')
+                                    }}
+                                </p>
+
+                                @if ($isAutomatic)
+
+                                    <span
+                                        class="
+                                            inline-flex
+                                            rounded-full
+                                            bg-violet-soft
+                                            px-2.5
+                                            py-1
+                                            text-xs
+                                            font-medium
+                                            text-violet
+                                        "
+                                    >
+                                        Épargne automatique
+                                    </span>
+
+                                @endif
+
+                            </div>
+
 
 
                             <p

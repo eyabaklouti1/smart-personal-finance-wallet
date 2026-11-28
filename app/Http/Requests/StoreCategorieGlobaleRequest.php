@@ -10,7 +10,8 @@ class StoreCategorieGlobaleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->isAdministrateur()
+        ?? false;
     }
 
     protected function prepareForValidation(): void
@@ -49,7 +50,7 @@ class StoreCategorieGlobaleRequest extends FormRequest
         return [
             'nom.required' => 'Le nom de la catégorie est obligatoire.',
 
-            'nom.max' => 'Le nom de la catégorie ne doit pas dépasser 255 caractères.',
+            'nom.max' => 'Le nom de la catégorie ne doit pas dépasser 100 caractères.',
 
             'nom.unique' => 'Cette catégorie existe déjà dans la liste des catégories globales.',
         ];
