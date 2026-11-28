@@ -75,21 +75,21 @@
                 'active' => 'categories-personnalisees.*',
             ],
 
-            /*
-             * Fonctionnalités des prochains sprints.
-             */
+            
             [
                 'label' => 'Budgets',
-                'route' => null,
-                'active' => null,
+                'route' => 'budgets.index',
+                'active' => 'budgets.*',
             ],
 
             [
                 'label' => "Objectifs d'épargne",
-                'route' => null,
-                'active' => null,
+                'route' => 'objectifs-epargne.index',
+                'active' => 'objectifs-epargne.*',
             ],
-
+        
+            //Fonctionnalités des prochains sprints.
+            
             [
                 'label' => 'Assistant financier',
                 'route' => null,

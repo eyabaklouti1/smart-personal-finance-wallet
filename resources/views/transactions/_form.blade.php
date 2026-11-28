@@ -99,7 +99,7 @@
                 id="montant"
                 name="montant"
                 type="number"
-                min="0"
+                min="0.001"
                 step="0.001"
                 value="{{ old(
                     'montant',
@@ -492,7 +492,7 @@
 
                     placeholder="Ex. Club robotique"
 
-                    maxlength="255"
+                    maxlength="100"
 
                     class="app-input"
                 >

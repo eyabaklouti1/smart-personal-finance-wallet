@@ -14,7 +14,6 @@ class FinancialOverviewServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_financial_overview_keeps_exact_decimal_precision(): void
     {
         /*
@@ -25,10 +24,8 @@ class FinancialOverviewServiceTest extends TestCase
 
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.125',
+                'solde' => '1000.125',
             ]);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -38,16 +35,12 @@ class FinancialOverviewServiceTest extends TestCase
 
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Test précision',
+                'nom' => 'Test précision',
 
-                'type' =>
-                    TypeCategorie::GLOBALE->value,
+                'type' => TypeCategorie::GLOBALE->value,
 
-                'user_id' =>
-                    null,
+                'user_id' => null,
             ]);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -58,22 +51,16 @@ class FinancialOverviewServiceTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant' =>
-                    '0.111',
+                'montant' => '0.111',
 
-                'date' =>
-                    now()->toDateString(),
+                'date' => now()->toDateString(),
 
-                'type' =>
-                    TypeTransaction::REVENU->value,
+                'type' => TypeTransaction::REVENU->value,
 
-                'description' =>
-                    'Revenu test',
+                'description' => 'Revenu test',
             ]);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -84,22 +71,16 @@ class FinancialOverviewServiceTest extends TestCase
         $user
             ->transactions()
             ->create([
-                'categorie_id' =>
-                    $categorie->id,
+                'categorie_id' => $categorie->id,
 
-                'montant' =>
-                    '0.222',
+                'montant' => '0.222',
 
-                'date' =>
-                    now()->toDateString(),
+                'date' => now()->toDateString(),
 
-                'type' =>
-                    TypeTransaction::DEPENSE->value,
+                'type' => TypeTransaction::DEPENSE->value,
 
-                'description' =>
-                    'Dépense test',
+                'description' => 'Dépense test',
             ]);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -111,7 +92,6 @@ class FinancialOverviewServiceTest extends TestCase
             app(
                 FinancialOverviewService::class
             )->getForUser($user);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -131,12 +111,10 @@ class FinancialOverviewServiceTest extends TestCase
             $overview['solde']
         );
 
-
         $this->assertSame(
             '0.111',
             $overview['revenus']
         );
-
 
         $this->assertSame(
             '0.222',

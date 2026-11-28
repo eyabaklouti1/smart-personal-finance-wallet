@@ -2,18 +2,17 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\TypeCategorie;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreCategorieGlobaleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->isAdministrateur()
+        ?? false;
     }
-
 
     protected function prepareForValidation(): void
     {
@@ -29,35 +28,31 @@ class StoreCategorieGlobaleRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-/*
+                /*
                  * Pas deux catégories globales
                  * avec le même nom.
                  */
                 Rule::unique('categories', 'nom')
                     ->where(
-                        fn ($query) =>
-                            $query
-                                ->where(
-                                    'type',
-                                    TypeCategorie::GLOBALE->value
-                                )
-                                ->whereNull('user_id')
+                        fn ($query) => $query
+                            ->where(
+                                'type',
+                                TypeCategorie::GLOBALE->value
+                            )
+                            ->whereNull('user_id')
                     ),
             ],
         ];
     }
+
     public function messages(): array
     {
         return [
-            'nom.required' =>
-                'Le nom de la catégorie est obligatoire.',
+            'nom.required' => 'Le nom de la catégorie est obligatoire.',
 
-            'nom.max' =>
-                'Le nom de la catégorie ne doit pas dépasser 255 caractères.',
+            'nom.max' => 'Le nom de la catégorie ne doit pas dépasser 100 caractères.',
 
-            'nom.unique' =>
-                'Cette catégorie existe déjà dans la liste des catégories globales.',
+            'nom.unique' => 'Cette catégorie existe déjà dans la liste des catégories globales.',
         ];
     }
-
 }

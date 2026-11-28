@@ -3,17 +3,16 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
+use App\Enums\RoleEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Enums\RoleEnum;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
-//#[Fillable(['name', 'email', 'password'])]
-//#[Hidden(['password', 'remember_token'])]
+// #[Fillable(['name', 'email', 'password'])]
+// #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
@@ -61,7 +60,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(TokenReinitialisation::class);
     }
-    //Ajouter les relation entre user et transactions , user et categories
+
+    // Ajouter les relation entre user et transactions , user et categories
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
@@ -70,5 +70,20 @@ class User extends Authenticatable
     public function categories(): HasMany
     {
         return $this->hasMany(Categorie::class);
+    }
+
+    // sprint3
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(
+            Budget::class
+        );
+    }
+
+    public function objectifsEpargne(): HasMany
+    {
+        return $this->hasMany(
+            ObjectifEpargne::class
+        );
     }
 }

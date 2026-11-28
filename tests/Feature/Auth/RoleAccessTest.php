@@ -2,12 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
-
 use App\Enums\RoleEnum;
 use App\Models\User;
-
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class RoleAccessTest extends TestCase

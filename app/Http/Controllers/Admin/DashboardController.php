@@ -22,7 +22,6 @@ class DashboardController extends Controller
 
         $admin = $request->user();
 
-
         /*
         |--------------------------------------------------------------------------
         | Sécurité
@@ -38,7 +37,6 @@ class DashboardController extends Controller
             403
         );
 
-
         /*
         |--------------------------------------------------------------------------
         | Utilisateurs simples
@@ -51,7 +49,6 @@ class DashboardController extends Controller
                     'role',
                     RoleEnum::UTILISATEUR->value
                 );
-
 
         /*
         |--------------------------------------------------------------------------
@@ -67,23 +64,19 @@ class DashboardController extends Controller
 
         $stats = [
 
-            'totalUsers' =>
-                (clone $usersQuery)
-                    ->count(),
+            'totalUsers' => (clone $usersQuery)
+                ->count(),
 
-            'transactions' =>
-                Transaction::query()
-                    ->count(),
+            'transactions' => Transaction::query()
+                ->count(),
 
-            'globalCategories' =>
-                Categorie::query()
-                    ->where(
-                        'type',
-                        TypeCategorie::GLOBALE->value
-                    )
-                    ->count(),
+            'globalCategories' => Categorie::query()
+                ->where(
+                    'type',
+                    TypeCategorie::GLOBALE->value
+                )
+                ->count(),
         ];
-
 
         /*
         |--------------------------------------------------------------------------
@@ -96,7 +89,6 @@ class DashboardController extends Controller
                 ->latest()
                 ->limit(6)
                 ->get();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -113,7 +105,6 @@ class DashboardController extends Controller
                 ->orderBy('nom')
                 ->limit(6)
                 ->get();
-
 
         return view(
             'admin.dashboard',

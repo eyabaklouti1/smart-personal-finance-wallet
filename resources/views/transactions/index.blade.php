@@ -478,15 +478,21 @@
                                 @php
 
                                     $type =
-                                        $transaction->type
-                                        instanceof \BackedEnum
+                                        $transaction->type instanceof \BackedEnum
                                             ? $transaction->type->value
                                             : $transaction->type;
 
                                     $isRevenu =
-                                        $type
-                                        ===
-                                        \App\Enums\TypeTransaction::REVENU->value;
+                                        $type === \App\Enums\TypeTransaction::REVENU->value;
+
+                                    // Vérifier si la transaction est automatique
+                                    $origine =
+                                        $transaction->origine instanceof \BackedEnum
+                                            ? $transaction->origine->value
+                                            : $transaction->origine;
+
+                                    $isAutomatic =
+                                        $origine === \App\Enums\OrigineTransaction::OBJECTIF_EPARGNE->value;
 
                                 @endphp
 
@@ -614,31 +620,62 @@
                                     </td>
 
 
-                                    <td
-                                        class="
-                                            whitespace-nowrap
-                                            px-6
-                                            py-4
-                                            text-right
-                                        "
-                                    >
+                                    
+                                <td class="whitespace-nowrap px-6 py-4 text-right">
 
-                                        <a
-                                            href="{{ route(
-                                                'transactions.edit',
-                                                $transaction
-                                            ) }}"
+                                    @if (! $isAutomatic)
+
+                                        <div class="flex items-center justify-end gap-4">
+
+                                            {{-- Bouton Modifier --}}
+                                            <a
+                                                href="{{ route('transactions.edit', $transaction) }}"
+                                                class="text-sm font-medium text-primary hover:underline"
+                                            >
+                                                Modifier
+                                            </a>
+
+                                            {{-- Bouton Supprimer --}}
+                                            <form
+                                                method="POST"
+                                                action="{{ route('transactions.destroy', $transaction) }}"
+                                                class="inline"
+                                                onsubmit="return confirm('Voulez-vous vraiment supprimer cette transaction ?');"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button
+                                                    type="submit"
+                                                    class="text-sm font-medium text-danger hover:underline"
+                                                >
+                                                    Supprimer
+                                                </button>
+                                            </form>
+
+                                        </div>
+
+                                    @else
+
+                                        {{-- Transaction automatique : aucune modification autorisée --}}
+                                        <span
                                             class="
-                                                text-sm
+                                                inline-flex
+                                                rounded-full
+                                                bg-violet-soft
+                                                px-2.5
+                                                py-1
+                                                text-xs
                                                 font-medium
-                                                text-primary
-                                                hover:underline
+                                                text-violet
                                             "
                                         >
-                                            Modifier
-                                        </a>
+                                            Automatique
+                                        </span>
 
-                                    </td>
+                                    @endif
+
+                                </td>
 
                                 </tr>
 

@@ -17,8 +17,7 @@ class PasswordResetCodeController extends Controller
 {
     public function __construct(
         private PasswordResetService $passwordResetService
-    ) {
-    }
+    ) {}
 
     public function createRequestForm(): View
     {

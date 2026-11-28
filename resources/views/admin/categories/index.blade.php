@@ -154,59 +154,57 @@
                                 </td>
 
 
-                                <td
-                                    class="
-                                        whitespace-nowrap
-                                        px-6
-                                        py-4
-                                        text-right
-                                    "
-                                >
+                                
+                                <td class="whitespace-nowrap px-6 py-4 text-right">
 
-                                    <a
-                                        href="{{ route('admin.categories-globales.edit',$categorie) }}"
-                                        class="
-                                            font-medium
-                                            text-primary
-                                            hover:underline
-                                        "
-                                    >
-                                        Modifier
-                                    </a>
+                                    @if ($categorie->is_system)
 
-
-                                    <form
-                                        method="POST"
-                                        action="{{ route(
-                                        'admin.categories-globales.destroy',
-                                        $categorie
-                                    )}}"
-                                        class="ml-3 inline"
-                                        onsubmit="
-                                            return confirm(
-                                                'Supprimer cette catégorie globale ?'
-                                            )
-                                        "
-                                    >
-
-                                        @csrf
-                                        @method('DELETE')
-
-
-                                        <button
-                                            type="submit"
+                                        <span
                                             class="
+                                                inline-flex
+                                                rounded-full
+                                                bg-violet-soft
+                                                px-3
+                                                py-1
+                                                text-xs
                                                 font-medium
-                                                text-danger
-                                                hover:underline
+                                                text-violet
                                             "
                                         >
-                                            Supprimer
-                                        </button>
+                                            Catégorie système
+                                        </span>
 
-                                    </form>
+                                    @else
+
+                                        <a
+                                            href="{{ route('admin.categories-globales.edit', $categorie) }}"
+                                            class="font-medium text-primary hover:underline"
+                                        >
+                                            Modifier
+                                        </a>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('admin.categories-globales.destroy', $categorie) }}"
+                                            class="ml-3 inline"
+                                            onsubmit="return confirm('Supprimer cette catégorie globale ?')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button
+                                                type="submit"
+                                                class="font-medium text-danger hover:underline"
+                                            >
+                                                Supprimer
+                                            </button>
+
+                                        </form>
+
+                                    @endif
 
                                 </td>
+
 
                             </tr>
 

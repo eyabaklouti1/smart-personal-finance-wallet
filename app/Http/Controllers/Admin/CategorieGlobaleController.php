@@ -21,6 +21,13 @@ class CategorieGlobaleController extends Controller
                 TypeCategorie::GLOBALE->value
             )
             ->whereNull('user_id')
+            ->withCount([
+                'transactions' => fn ($query) =>
+                    $query->withTrashed(),
+
+                'budgets' => fn ($query) =>
+                    $query->withTrashed(),
+            ])
             ->orderBy('nom')
             ->paginate(15);
 
@@ -35,7 +42,7 @@ class CategorieGlobaleController extends Controller
      */
     public function create()
     {
-       return view(
+        return view(
             'admin.categories.create'
         );
     }
@@ -43,15 +50,15 @@ class CategorieGlobaleController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCategorieGlobaleRequest $request) 
+    public function store(StoreCategorieGlobaleRequest $request)
     {
         Categorie::create([
             'nom' => $request->nom,
 
-            'type' =>
-                TypeCategorie::GLOBALE,
+            'type' => TypeCategorie::GLOBALE,
 
             'user_id' => null,
+            'is_system' => false,
         ]);
 
         return redirect()
@@ -84,6 +91,9 @@ class CategorieGlobaleController extends Controller
             )
             ->whereNull('user_id')
             ->findOrFail($id);
+        $this->ensureNotSystem(
+            $categorie
+        );
 
         return view(
             'admin.categories.edit',
@@ -105,6 +115,9 @@ class CategorieGlobaleController extends Controller
             )
             ->whereNull('user_id')
             ->findOrFail($id);
+        $this->ensureNotSystem(
+            $categorie
+        );
 
         $categorie->update([
             'nom' => $request->nom,
@@ -120,7 +133,6 @@ class CategorieGlobaleController extends Controller
             );
     }
 
-
     /**
      * Remove the specified resource from storage.
      */
@@ -133,19 +145,21 @@ class CategorieGlobaleController extends Controller
             )
             ->whereNull('user_id')
             ->findOrFail($id);
+        $this->ensureNotSystem(
+            $categorie
+        );
 
         /*
          * On interdit la suppression si cette catégorie
          * est déjà utilisée par une transaction.
          */
-        if ($categorie->transactions()->withTrashed()->exists()) {
+        if ($categorie->transactions()->withTrashed()->exists() || $categorie->budgets()->withTrashed()->exists()) {
             return redirect()
                 ->route(
                     'admin.categories-globales.index'
                 )
                 ->withErrors([
-                    'categorie' =>
-                        'Impossible de supprimer cette catégorie car elle est utilisée par une transaction.'
+                    'categorie' => 'Impossible de supprimer cette catégorie car elle est utilisée par une transaction ou un budget.',
                 ]);
         }
 
@@ -159,5 +173,17 @@ class CategorieGlobaleController extends Controller
                 'success',
                 'Catégorie globale supprimée avec succès.'
             );
+    }
+
+    // sprint3 :Protéger la catégorie système
+    private function ensureNotSystem(
+        Categorie $categorie
+    ): void {
+
+        abort_if(
+            $categorie->is_system,
+            403,
+            'Cette catégorie système ne peut pas être modifiée ou supprimée.'
+        );
     }
 }

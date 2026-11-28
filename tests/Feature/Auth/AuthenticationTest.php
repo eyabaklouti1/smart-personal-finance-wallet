@@ -54,41 +54,42 @@ class AuthenticationTest extends TestCase
     }
 
     public function test_administrator_can_logout(): void
-{
-    $admin = User::factory()->create([
-        'role' => RoleEnum::ADMINISTRATEUR,
-        'revenu_mensuel' => null,
-        'solde' => null,
-    ]);
+    {
+        $admin = User::factory()->create([
+            'role' => RoleEnum::ADMINISTRATEUR,
+            'revenu_mensuel' => null,
+            'solde' => null,
+        ]);
 
-    $response = $this
-        ->actingAs($admin)
-        ->post('/logout');
+        $response = $this
+            ->actingAs($admin)
+            ->post('/logout');
 
-    $this->assertGuest();
+        $this->assertGuest();
 
-    $response->assertRedirect('/');
-}
+        $response->assertRedirect('/');
+    }
+
     public function test_admin_can_login_and_is_redirected_to_admin_dashboard(): void
-{
-    $admin = User::factory()->create([
-        'role' => RoleEnum::ADMINISTRATEUR,
-        'revenu_mensuel' => null,
-        'solde' => null,
-    ]);
+    {
+        $admin = User::factory()->create([
+            'role' => RoleEnum::ADMINISTRATEUR,
+            'revenu_mensuel' => null,
+            'solde' => null,
+        ]);
 
-    $response = $this->post('/login', [
-        'email' => $admin->email,
-        'password' => 'password',
-    ]);
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
 
-    $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($admin);
 
-    $response->assertRedirect(
-        route(
-            'admin.dashboard',
-            absolute: false
-        )
-    );
-}
+        $response->assertRedirect(
+            route(
+                'admin.dashboard',
+                absolute: false
+            )
+        );
+    }
 }

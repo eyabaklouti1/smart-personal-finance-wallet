@@ -18,7 +18,6 @@ class FinancialOverviewService
     {
         $now = now();
 
-
         /*
         |--------------------------------------------------------------------------
         | Revenus du mois courant
@@ -27,6 +26,7 @@ class FinancialOverviewService
 
         $revenusMois = $user
             ->transactions()
+            ->manuelles()
             ->where(
                 'type',
                 TypeTransaction::REVENU->value
@@ -41,7 +41,6 @@ class FinancialOverviewService
             )
             ->sum('montant');
 
-
         /*
         |--------------------------------------------------------------------------
         | Dépenses du mois courant
@@ -50,6 +49,7 @@ class FinancialOverviewService
 
         $depensesMois = $user
             ->transactions()
+            ->manuelles()
             ->where(
                 'type',
                 TypeTransaction::DEPENSE->value
@@ -64,7 +64,6 @@ class FinancialOverviewService
             )
             ->sum('montant');
 
-
         /*
         |--------------------------------------------------------------------------
         | Solde disponible
@@ -74,30 +73,24 @@ class FinancialOverviewService
         $soldeDisponible =
             $this->currentBalance($user);
 
-
         return [
-            'solde' =>
-                (string) $soldeDisponible,
+            'solde' => (string) $soldeDisponible,
 
-            'revenus' =>
-                (string) $this->money(
-                    $revenusMois
-                ),
+            'revenus' => (string) $this->money(
+                $revenusMois
+            ),
 
-            'depenses' =>
-                (string) $this->money(
-                    $depensesMois
-                ),
+            'depenses' => (string) $this->money(
+                $depensesMois
+            ),
 
-            'mois' =>
-                ucfirst(
-                    $now
-                        ->locale('fr')
-                        ->translatedFormat('F Y')
-                ),
+            'mois' => ucfirst(
+                $now
+                    ->locale('fr')
+                    ->translatedFormat('F Y')
+            ),
         ];
     }
-
 
     /**
      * Calcule le solde disponible réel.
@@ -118,7 +111,6 @@ class FinancialOverviewService
             )
             ->sum('montant');
 
-
         $totalDepenses = $user
             ->transactions()
             ->where(
@@ -126,7 +118,6 @@ class FinancialOverviewService
                 TypeTransaction::DEPENSE->value
             )
             ->sum('montant');
-
 
         return $this
             ->money(
@@ -145,7 +136,6 @@ class FinancialOverviewService
             ->toScale(3);
     }
 
-
     /**
      * Vérifie si une nouvelle transaction
      * peut être créée sans rendre
@@ -160,14 +150,12 @@ class FinancialOverviewService
         $soldeActuel =
             $this->currentBalance($user);
 
-
         $soldeProjete =
             $this->applyTransaction(
                 $soldeActuel,
                 $type,
                 $montant
             );
-
 
         if (
             $soldeProjete->compareTo(
@@ -176,12 +164,10 @@ class FinancialOverviewService
         ) {
 
             throw ValidationException::withMessages([
-                'montant' =>
-                    'Solde insuffisant pour effectuer cette dépense.',
+                'montant' => 'Solde insuffisant pour effectuer cette dépense.',
             ]);
         }
     }
-
 
     /**
      * Vérifie si une transaction existante
@@ -201,7 +187,6 @@ class FinancialOverviewService
         $soldeActuel =
             $this->currentBalance($user);
 
-
         /*
          * 1. On annule virtuellement
          *    l'ancienne transaction.
@@ -212,7 +197,6 @@ class FinancialOverviewService
                 $transaction->type->value,
                 (string) $transaction->montant
             );
-
 
         /*
          * 2. On applique virtuellement
@@ -225,7 +209,6 @@ class FinancialOverviewService
                 $newMontant
             );
 
-
         /*
          * 3. On vérifie le résultat final.
          */
@@ -236,12 +219,10 @@ class FinancialOverviewService
         ) {
 
             throw ValidationException::withMessages([
-                'montant' =>
-                    'Cette modification rendrait votre solde insuffisant.',
+                'montant' => 'Cette modification rendrait votre solde insuffisant.',
             ]);
         }
     }
-
 
     /**
      * Vérifie si une transaction
@@ -255,7 +236,6 @@ class FinancialOverviewService
         $soldeActuel =
             $this->currentBalance($user);
 
-
         /*
          * Supprimer une transaction revient
          * à annuler son effet.
@@ -267,7 +247,6 @@ class FinancialOverviewService
                 (string) $transaction->montant
             );
 
-
         if (
             $soldeProjete->compareTo(
                 BigDecimal::zero()
@@ -275,12 +254,10 @@ class FinancialOverviewService
         ) {
 
             throw ValidationException::withMessages([
-                'transaction' =>
-                    'Impossible de supprimer cette transaction car votre solde deviendrait négatif.',
+                'transaction' => 'Impossible de supprimer cette transaction car votre solde deviendrait négatif.',
             ]);
         }
     }
-
 
     /**
      * Applique virtuellement une transaction.
@@ -293,7 +270,6 @@ class FinancialOverviewService
 
         $montantDecimal =
             $this->money($montant);
-
 
         /*
          * Un revenu augmente le solde.
@@ -310,7 +286,6 @@ class FinancialOverviewService
                 ->toScale(3);
         }
 
-
         /*
          * Une dépense diminue le solde.
          */
@@ -320,7 +295,6 @@ class FinancialOverviewService
             )
             ->toScale(3);
     }
-
 
     /**
      * Annule virtuellement l'effet
@@ -334,7 +308,6 @@ class FinancialOverviewService
 
         $montantDecimal =
             $this->money($montant);
-
 
         /*
          * Annuler un revenu :
@@ -352,7 +325,6 @@ class FinancialOverviewService
                 ->toScale(3);
         }
 
-
         /*
          * Annuler une dépense :
          * on restitue son montant.
@@ -363,7 +335,6 @@ class FinancialOverviewService
             )
             ->toScale(3);
     }
-
 
     /**
      * Convertit une valeur monétaire

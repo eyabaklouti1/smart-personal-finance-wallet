@@ -13,52 +13,38 @@ class TransactionTest extends TestCase
 {
     use RefreshDatabase;
 
-
     public function test_transaction_amount_keeps_three_decimals(): void
     {
         $user =
             User::factory()->create([
-                'solde' =>
-                    '1000.000',
+                'solde' => '1000.000',
             ]);
-
 
         $categorie =
             Categorie::create([
-                'nom' =>
-                    'Test',
+                'nom' => 'Test',
 
-                'type' =>
-                    TypeCategorie::GLOBALE->value,
+                'type' => TypeCategorie::GLOBALE->value,
 
-                'user_id' =>
-                    null,
+                'user_id' => null,
             ]);
-
 
         $transaction =
             $user
                 ->transactions()
                 ->create([
-                    'categorie_id' =>
-                        $categorie->id,
+                    'categorie_id' => $categorie->id,
 
-                    'montant' =>
-                        '10.125',
+                    'montant' => '10.125',
 
-                    'date' =>
-                        now()->toDateString(),
+                    'date' => now()->toDateString(),
 
-                    'type' =>
-                        TypeTransaction::DEPENSE->value,
+                    'type' => TypeTransaction::DEPENSE->value,
 
-                    'description' =>
-                        'Test précision',
+                    'description' => 'Test précision',
                 ]);
 
-
         $transaction->refresh();
-
 
         $this->assertSame(
             '10.125',

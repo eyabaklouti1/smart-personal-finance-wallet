@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\RoleEnum;
-
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -23,7 +22,6 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-
     public function test_user_can_update_profile_information(): void
     {
         $user = User::factory()->create([
@@ -39,7 +37,7 @@ class ProfileTest extends TestCase
                 'prenom' => 'Nom',
                 'email' => 'nouveau@example.com',
                 'revenu_mensuel' => 3000,
-                
+
             ]);
 
         $response->assertSessionHasNoErrors();
@@ -78,7 +76,6 @@ class ProfileTest extends TestCase
             $user->role
         );
     }
-
 
     public function test_admin_can_update_basic_profile_information(): void
     {
@@ -131,7 +128,6 @@ class ProfileTest extends TestCase
         );
     }
 
-
     public function test_admin_cannot_update_financial_information(): void
     {
         $admin = User::factory()->create([
@@ -166,4 +162,32 @@ class ProfileTest extends TestCase
             $admin->solde
         );
     }
+
+    public function test_user_cannot_modify_reference_balance_from_profile(): void
+    {
+        $user = User::factory()->create([
+            'role' => RoleEnum::UTILISATEUR,
+            'solde' => '500.000',
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->patch(
+                route('profile.update'),
+                [
+                    'nom' => $user->nom,
+                    'prenom' => $user->prenom,
+                    'email' => $user->email,
+                    'revenu_mensuel' => '3000.000',
+                    'solde' => '999999.000',
+                ]
+            )
+            ->assertSessionHasErrors('solde');
+
+        $this->assertSame(
+            '500.000',
+            $user->refresh()->solde
+        );
+    }
+
 }

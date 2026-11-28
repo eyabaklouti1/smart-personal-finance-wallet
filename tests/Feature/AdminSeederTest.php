@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
-
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Database\Seeders\AdminSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AdminSeederTest extends TestCase
 {
@@ -19,10 +17,8 @@ class AdminSeederTest extends TestCase
         config([
             'admin.nom' => 'Admin',
             'admin.prenom' => 'Test',
-            'admin.email' =>
-                'admin@test.com',
-            'admin.password' =>
-                'AdminTest123!',
+            'admin.email' => 'admin@test.com',
+            'admin.password' => 'AdminTest123!',
         ]);
 
         $this->seed(AdminSeeder::class);
