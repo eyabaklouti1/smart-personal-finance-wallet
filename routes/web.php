@@ -14,6 +14,9 @@ use App\Http\Controllers\ObjectifEpargneController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
+//Gestion user
+use App\Http\Controllers\Admin\UserManagementController;
+
 
 /* HOME */
 
@@ -23,11 +26,21 @@ Route::get(
 )->name('home');
 
 // =========================================================
+// COMPTE SUSPENDU
+// =========================================================
+
+Route::view(
+    '/compte-suspendu',
+    'auth.account-suspended'
+)->name('account.suspended');
+
+// =========================================================
 // ESPACE UTILISATEUR
 // =========================================================
 
 Route::middleware([
     'auth',
+    'active',
     'role:utilisateur',
 ])->group(function () {
 
@@ -114,9 +127,11 @@ Route::middleware([
 
 Route::middleware([
     'auth',
+    'active',
     'role:administrateur',
 ])->group(function () {
 
+    // Dashboard administrateur
     Route::get(
         '/admin/dashboard',
         [AdminDashboardController::class, 'index']
@@ -124,7 +139,36 @@ Route::middleware([
         'admin.dashboard'
     );
 
+    // =====================================================
+    // GESTION DES UTILISATEURS - SPRINT 1
+    // =====================================================
+
+    // Afficher la liste des utilisateurs
+    Route::get(
+        '/admin/users',
+        [UserManagementController::class, 'index']
+    )->name(
+        'admin.users.index'
+    );
+
+    // Suspendre un utilisateur
+    Route::patch(
+        '/admin/users/{user}/suspend',
+        [UserManagementController::class, 'suspend']
+    )->name(
+        'admin.users.suspend'
+    );
+
+    // Réactiver un utilisateur
+    Route::patch(
+        '/admin/users/{user}/activate',
+        [UserManagementController::class, 'activate']
+    )->name(
+        'admin.users.activate'
+    );
+
 });
+
 
 // =========================================================
 // CATÉGORIES GLOBALES
@@ -132,6 +176,7 @@ Route::middleware([
 
 Route::middleware([
     'auth',
+    'active',
     'role:administrateur',
 ])
     ->prefix('admin')
@@ -151,9 +196,10 @@ Route::middleware([
 // PROFIL COMMUN UTILISATEUR / ADMINISTRATEUR
 // =========================================================
 
-Route::middleware(
-    'auth'
-)->group(function () {
+Route::middleware([
+    'auth',
+    'active',
+])->group(function () {
 
     Route::get(
         '/profile',
