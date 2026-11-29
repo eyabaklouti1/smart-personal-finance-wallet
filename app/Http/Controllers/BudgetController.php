@@ -34,7 +34,6 @@ class BudgetController extends Controller
         /*
          * On prépare les calculs backend.
          *
-         * Le frontend sera fait plus tard.
          */
         $budgets->through(
             function (Budget $budget) {

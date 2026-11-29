@@ -35,55 +35,61 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-
             'password' => 'hashed',
-
             'role' => RoleEnum::class,
-
             'revenu_mensuel' => 'decimal:3',
-
             'solde' => 'decimal:3',
+
+            // Gestion des utilisateurs
+            'is_active' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
     }
 
+    // Vérification du rôle utilisateur
     public function isUtilisateur(): bool
     {
         return $this->role === RoleEnum::UTILISATEUR;
     }
 
+    // Vérification du rôle administrateur
     public function isAdministrateur(): bool
     {
         return $this->role === RoleEnum::ADMINISTRATEUR;
     }
 
+    // Vérification du statut du compte
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
+    // Relation avec les tokens de réinitialisation
     public function tokensReinitialisation(): HasMany
     {
         return $this->hasMany(TokenReinitialisation::class);
     }
 
-    // Ajouter les relation entre user et transactions , user et categories
+    // Relation avec les transactions
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    // Relation avec les catégories
     public function categories(): HasMany
     {
         return $this->hasMany(Categorie::class);
     }
 
-    // sprint3
+    // Relations Sprint 3
     public function budgets(): HasMany
     {
-        return $this->hasMany(
-            Budget::class
-        );
+        return $this->hasMany(Budget::class);
     }
 
     public function objectifsEpargne(): HasMany
     {
-        return $this->hasMany(
-            ObjectifEpargne::class
-        );
+        return $this->hasMany(ObjectifEpargne::class);
     }
 }

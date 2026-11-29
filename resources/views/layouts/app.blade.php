@@ -212,6 +212,8 @@
         </div>
 
     </div>
+    @stack('scripts')
+
 
 </body>
 

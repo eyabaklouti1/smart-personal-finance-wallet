@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -13,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Autoriser la requête.
      */
     public function authorize(): bool
     {
@@ -21,9 +24,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * Règles de validation.
      */
     public function rules(): array
     {
@@ -34,7 +35,7 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Authentifier l'utilisateur et vérifier son statut.
      *
      * @throws ValidationException
      */
@@ -42,7 +43,36 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = $this->only('email', 'password');
+
+        // Rechercher l'utilisateur par son email.
+        $user = User::where('email', $credentials['email'])
+            ->first();
+
+        // Vérifier le mot de passe avant de révéler
+        // le statut du compte.
+        if (
+            $user &&
+            Hash::check($credentials['password'], $user->password) &&
+            !$user->isActive()
+        ) {
+            RateLimiter::clear($this->throttleKey());
+
+            // Rediriger vers la page informative
+            // sans authentifier l'utilisateur.
+            throw new HttpResponseException(
+                redirect()->route('account.suspended')
+            );
+        }
+
+        // Autoriser uniquement les comptes actifs.
+        $credentials['is_active'] = true;
+
+        // Authentification normale.
+        if (!Auth::attempt(
+            $credentials,
+            $this->boolean('remember')
+        )) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -50,23 +80,26 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Réinitialiser le compteur après connexion réussie.
         RateLimiter::clear($this->throttleKey());
     }
 
     /**
-     * Ensure the login request is not rate limited.
+     * Vérifier la limitation des tentatives de connexion.
      *
      * @throws ValidationException
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn(
+            $this->throttleKey()
+        );
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -77,10 +110,12 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Clé de limitation des tentatives.
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(
+            Str::lower($this->string('email')).'|'.$this->ip()
+        );
     }
 }

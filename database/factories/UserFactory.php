@@ -33,6 +33,8 @@ class UserFactory extends Factory
 
             'role' => RoleEnum::UTILISATEUR->value,
 
+            'is_active' => true,
+
             'revenu_mensuel' => 2500,
 
             'solde' => 0,
@@ -50,4 +52,15 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the user is suspended.
+     */
+    public function suspended(): static
+{
+    return $this->state(fn (array $attributes) => [
+        'is_active' => false,
+        'suspended_at' => now(),
+    ]);
+}
 }

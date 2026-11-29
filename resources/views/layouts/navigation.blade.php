@@ -40,16 +40,12 @@
             ],
 
             /*
-             * Gestion des utilisateurs :
-             * fonctionnalité prévue au Sprint 4.
-             *
-             * On affiche simplement l'élément
-             * sans créer de faux lien.
-             */
+            * Sprint 1 - Gestion des utilisateurs
+            */
             [
                 'label' => 'Utilisateurs',
-                'route' => null,
-                'active' => null,
+                'route' => 'admin.users.index',
+                'active' => 'admin.users.*',
             ],
         ];
 
