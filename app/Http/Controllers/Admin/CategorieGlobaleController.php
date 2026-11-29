@@ -13,29 +13,28 @@ class CategorieGlobaleController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $categories = Categorie::query()
-            ->where(
-                'type',
-                TypeCategorie::GLOBALE->value
-            )
-            ->whereNull('user_id')
-            ->withCount([
-                'transactions' => fn ($query) =>
-                    $query->withTrashed(),
+    
+public function index()
+{
+    $categories = Categorie::query()
+        ->where(
+            'type',
+            TypeCategorie::GLOBALE->value
+        )
+        ->whereNull('user_id')
+        ->withCount([
+            'transactions',
+            'budgets' => fn ($query) =>
+                $query->withTrashed(),
+        ])
+        ->orderBy('nom')
+        ->paginate(15);
 
-                'budgets' => fn ($query) =>
-                    $query->withTrashed(),
-            ])
-            ->orderBy('nom')
-            ->paginate(15);
-
-        return view(
-            'admin.categories.index',
-            compact('categories')
-        );
-    }
+    return view(
+        'admin.categories.index',
+        compact('categories')
+    );
+}
 
     /**
      * Show the form for creating a new resource.
