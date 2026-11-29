@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -28,10 +27,13 @@ class UserFactory extends Factory
 
             'email_verified_at' => now(),
 
-            'password' => static::$password ??=
-                Hash::make('password'),
+            // Le cast hashed du modèle User assure le hachage.
+            'password' => static::$password ??= 'password',
 
-            'role' => RoleEnum::UTILISATEUR->value,
+            // Rôle au format tableau JSON.
+            'role' => [
+                RoleEnum::UTILISATEUR->value,
+            ],
 
             'is_active' => true,
 
@@ -44,7 +46,7 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Indiquer que l'adresse email n'est pas vérifiée.
      */
     public function unverified(): static
     {
@@ -54,13 +56,13 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the user is suspended.
+     * Indiquer que le compte est suspendu.
      */
     public function suspended(): static
-{
-    return $this->state(fn (array $attributes) => [
-        'is_active' => false,
-        'suspended_at' => now(),
-    ]);
-}
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+            'suspended_at' => now(),
+        ]);
+    }
 }

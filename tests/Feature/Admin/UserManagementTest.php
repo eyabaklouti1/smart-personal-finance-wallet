@@ -30,7 +30,10 @@ class UserManagementTest extends TestCase
             'password' => self::PASSWORD,
             'revenu_mensuel' => '0.000',
             'solde' => '0.000',
-            'role' => $role,
+
+            // Rôle enregistré sous forme de tableau JSON
+            'role' => [$role->value],
+
             'is_active' => $isActive,
             'suspended_at' => $isActive ? null : now(),
         ]);
@@ -143,8 +146,7 @@ class UserManagementTest extends TestCase
     }
 
     // =====================================================
-    // TEST 5 : UN ADMIN NE PEUT PAS SE SUSPENDRE
-    // LUI-MÊME
+    // TEST 5 : UN ADMIN NE PEUT PAS SE SUSPENDRE LUI-MÊME
     // =====================================================
 
     public function test_admin_cannot_suspend_himself(): void
@@ -165,8 +167,7 @@ class UserManagementTest extends TestCase
     }
 
     // =====================================================
-    // TEST 6 : UN ADMIN NE PEUT PAS SUSPENDRE
-    // UN AUTRE ADMIN
+    // TEST 6 : UN ADMIN NE PEUT PAS SUSPENDRE UN AUTRE ADMIN
     // =====================================================
 
     public function test_admin_cannot_suspend_another_admin(): void
@@ -193,8 +194,7 @@ class UserManagementTest extends TestCase
     }
 
     // =====================================================
-    // TEST 7 : UN UTILISATEUR SUSPENDU NE PEUT PAS
-    // SE CONNECTER
+    // TEST 7 : UN UTILISATEUR SUSPENDU NE PEUT PAS SE CONNECTER
     // =====================================================
 
     public function test_suspended_user_is_redirected_to_suspended_page(): void
@@ -346,34 +346,36 @@ class UserManagementTest extends TestCase
             'is_active' => false,
         ]);
     }
-    /**
- * Un utilisateur suspendu ne peut plus accéder
- * aux autres routes authentifiées.
- */
-public function test_suspended_user_cannot_access_authenticated_routes(): void
-{
-    $user = $this->createUser(
-        RoleEnum::UTILISATEUR
-    );
 
-    // Connexion initiale.
-    $this->actingAs($user);
+    // =====================================================
+    // TEST 13 : UN UTILISATEUR SUSPENDU NE PEUT PLUS
+    // ACCÉDER AUX AUTRES ROUTES AUTHENTIFIÉES
+    // =====================================================
 
-    // Suspension du compte.
-    $user->forceFill([
-        'is_active' => false,
-        'suspended_at' => now(),
-    ])->save();
+    public function test_suspended_user_cannot_access_authenticated_routes(): void
+    {
+        $user = $this->createUser(
+            RoleEnum::UTILISATEUR
+        );
 
-    // Tentative d'accès à la vérification email.
-    $response = $this->get(
-        route('verification.notice')
-    );
+        // Connexion initiale.
+        $this->actingAs($user);
 
-    $response->assertRedirect(
-        route('account.suspended')
-    );
+        // Suspension du compte.
+        $user->forceFill([
+            'is_active' => false,
+            'suspended_at' => now(),
+        ])->save();
 
-    $this->assertGuest();
-}
+        // Tentative d'accès à la vérification email.
+        $response = $this->get(
+            route('verification.notice')
+        );
+
+        $response->assertRedirect(
+            route('account.suspended')
+        );
+
+        $this->assertGuest();
+    }
 }

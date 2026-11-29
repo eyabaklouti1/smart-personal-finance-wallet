@@ -104,8 +104,8 @@ class PasswordUpdateTest extends TestCase
             )
         );
 
-        $this->assertSame(
-            RoleEnum::ADMINISTRATEUR,
+       $this->assertContains(
+            RoleEnum::ADMINISTRATEUR->value,
             $admin->role
         );
 

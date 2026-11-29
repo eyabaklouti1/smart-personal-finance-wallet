@@ -16,10 +16,8 @@ class DashboardController extends Controller
     /**
      * Afficher le dashboard administrateur.
      */
-    public function index(
-        Request $request
-    ): View {
-
+    public function index(Request $request): View
+    {
         $admin = $request->user();
 
         /*
@@ -27,13 +25,12 @@ class DashboardController extends Controller
         | Sécurité
         |--------------------------------------------------------------------------
         |
-        | Seul un administrateur peut accéder
-        | à cette page.
+        | Seul un administrateur peut accéder à cette page.
         |
         */
 
         abort_unless(
-            $admin->isAdministrateur(),
+            $admin && $admin->isAdministrateur(),
             403
         );
 
@@ -41,25 +38,22 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         | Utilisateurs simples
         |--------------------------------------------------------------------------
+        |
+        | Récupérer les utilisateurs possédant le rôle utilisateur
+        | dans la colonne JSON.
+        |
         */
 
-        $usersQuery =
-            User::query()
-                ->where(
-                    'role',
-                    RoleEnum::UTILISATEUR->value
-                );
+        $usersQuery = User::query()
+            ->whereJsonContains(
+                'role',
+                RoleEnum::UTILISATEUR->value
+            );
 
         /*
         |--------------------------------------------------------------------------
-        | Statistiques actuellement disponibles
+        | Statistiques du dashboard
         |--------------------------------------------------------------------------
-        |
-        | On n'utilise PAS isActive ici.
-        |
-        | La gestion Activer / Suspendre sera ajoutée
-        | au Sprint 4.
-        |
         */
 
         $stats = [
@@ -84,11 +78,10 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $latestUsers =
-            (clone $usersQuery)
-                ->latest()
-                ->limit(6)
-                ->get();
+        $latestUsers = (clone $usersQuery)
+            ->latest()
+            ->limit(6)
+            ->get();
 
         /*
         |--------------------------------------------------------------------------
@@ -96,15 +89,14 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $globalCategories =
-            Categorie::query()
-                ->where(
-                    'type',
-                    TypeCategorie::GLOBALE->value
-                )
-                ->orderBy('nom')
-                ->limit(6)
-                ->get();
+        $globalCategories = Categorie::query()
+            ->where(
+                'type',
+                TypeCategorie::GLOBALE->value
+            )
+            ->orderBy('nom')
+            ->limit(6)
+            ->get();
 
         return view(
             'admin.dashboard',

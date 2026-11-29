@@ -5,16 +5,20 @@ namespace Database\Seeders;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = config(
-            'admin.password'
-        );
+        $email = config('admin.email');
+        $password = config('admin.password');
+
+        if (! $email || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException(
+                'ADMIN_EMAIL doit contenir une adresse email valide.'
+            );
+        }
 
         if (! $password) {
             throw new RuntimeException(
@@ -22,30 +26,27 @@ class AdminSeeder extends Seeder
             );
         }
 
-        User::updateOrCreate(
+        User::firstOrCreate(
             [
-                'email' => config(
-                    'admin.email'
-                ),
+                'email' => $email,
             ],
             [
-                'nom' => config(
-                    'admin.nom'
-                ),
+                'nom' => config('admin.nom'),
 
-                'prenom' => config(
-                    'admin.prenom'
-                ),
+                'prenom' => config('admin.prenom'),
 
-                'password' => Hash::make(
-                    $password
-                ),
+                'password' => $password,
 
-                'role' => RoleEnum::ADMINISTRATEUR,
+                // Rôle administrateur au format JSON.
+                'role' => [
+                    RoleEnum::ADMINISTRATEUR->value,
+                ],
 
                 'revenu_mensuel' => null,
 
                 'solde' => null,
+
+                'is_active' => true,
             ]
         );
     }

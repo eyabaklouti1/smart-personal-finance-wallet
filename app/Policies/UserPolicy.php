@@ -2,49 +2,37 @@
 
 namespace App\Policies;
 
-use App\Enums\RoleEnum;
 use App\Models\User;
-use BackedEnum;
 
 class UserPolicy
 {
+    /**
+     * Autoriser l'affichage de la liste des utilisateurs.
+     */
     public function viewAny(User $actor): bool
     {
-        return $this->isAdmin($actor);
+        return $actor->isAdministrateur();
     }
 
+    /**
+     * Autoriser la suspension d'un utilisateur.
+     */
     public function suspend(User $actor, User $target): bool
     {
-        return $this->isAdmin($actor)
-            && $this->isRegularUser($target)
-            && !$actor->is($target);
+        return $actor->isAdministrateur()
+            && $target->isUtilisateur()
+            && ! $target->isAdministrateur()
+            && ! $actor->is($target);
     }
 
+    /**
+     * Autoriser la réactivation d'un utilisateur.
+     */
     public function activate(User $actor, User $target): bool
     {
-        return $this->isAdmin($actor)
-            && $this->isRegularUser($target)
-            && !$actor->is($target);
-    }
-
-    private function isAdmin(User $user): bool
-    {
-        return $this->roleValue($user)
-            === RoleEnum::ADMINISTRATEUR->value;
-    }
-
-    private function isRegularUser(User $user): bool
-    {
-        return $this->roleValue($user)
-            === RoleEnum::UTILISATEUR->value;
-    }
-
-    private function roleValue(User $user): string
-    {
-        $role = $user->role;
-
-        return $role instanceof BackedEnum
-            ? (string) $role->value
-            : (string) $role;
+        return $actor->isAdministrateur()
+            && $target->isUtilisateur()
+            && ! $target->isAdministrateur()
+            && ! $actor->is($target);
     }
 }

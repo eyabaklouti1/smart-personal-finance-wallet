@@ -222,8 +222,8 @@ class PasswordResetTest extends TestCase
         /*
          * Le rôle ne doit pas changer.
          */
-        $this->assertSame(
-            RoleEnum::UTILISATEUR,
+        $this->assertContains(
+            RoleEnum::UTILISATEUR->value,
             $user->role
         );
 
@@ -489,8 +489,8 @@ class PasswordResetTest extends TestCase
         /*
          * Le compte doit rester Admin.
          */
-        $this->assertSame(
-            RoleEnum::ADMINISTRATEUR,
+        $this->assertContains(
+            RoleEnum::ADMINISTRATEUR->value,
             $admin->role
         );
 

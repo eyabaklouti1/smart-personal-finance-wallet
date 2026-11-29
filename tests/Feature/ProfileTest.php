@@ -71,10 +71,10 @@ class ProfileTest extends TestCase
             $user->solde
         );
 
-        $this->assertSame(
-            RoleEnum::UTILISATEUR,
-            $user->role
-        );
+        $this->assertContains(
+    RoleEnum::UTILISATEUR->value,
+    $user->role
+);
     }
 
     public function test_admin_can_update_basic_profile_information(): void
@@ -114,10 +114,10 @@ class ProfileTest extends TestCase
             $admin->email
         );
 
-        $this->assertSame(
-            RoleEnum::ADMINISTRATEUR,
-            $admin->role
-        );
+        $this->assertContains(
+    RoleEnum::ADMINISTRATEUR->value,
+    $admin->role
+);
 
         $this->assertNull(
             $admin->revenu_mensuel
@@ -182,7 +182,7 @@ class ProfileTest extends TestCase
                     'solde' => '999999.000',
                 ]
             )
-            ->assertSessionHasErrors('solde');
+            ->assertSessionHasErrors(['solde']);
 
         $this->assertSame(
             '500.000',

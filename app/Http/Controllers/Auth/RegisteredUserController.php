@@ -9,7 +9,6 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -31,7 +30,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'nom' => [
                 'required',
                 'string',
@@ -76,16 +75,21 @@ class RegisteredUserController extends Controller
 
         $user = new User;
 
-        $user->nom = $request->nom;
-        $user->prenom = $request->prenom;
-        $user->email = $request->email;
-        $user->password = Hash::make($request->password);
+        $user->nom = $validated['nom'];
+        $user->prenom = $validated['prenom'];
+        $user->email = $validated['email'];
 
-        $user->role = RoleEnum::UTILISATEUR;
+        // Le cast hashed du modèle User assure le hachage.
+        $user->password = $validated['password'];
 
-        $user->revenu_mensuel = $request->revenu_mensuel;
+        // Attribution du rôle utilisateur au format JSON.
+        // Le rôle ne provient jamais du formulaire.
+        $user->role = [
+            RoleEnum::UTILISATEUR->value,
+        ];
 
-        $user->solde = $request->solde;
+        $user->revenu_mensuel = $validated['revenu_mensuel'];
+        $user->solde = $validated['solde'];
 
         $user->save();
 

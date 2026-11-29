@@ -49,7 +49,9 @@ class RegistrationTest extends TestCase
             'nom' => 'mahdi',
             'prenom' => 'baklouti',
             'email' => 'test@example.com',
-            'role' => RoleEnum::UTILISATEUR->value,
+            'role' => json_encode([
+                RoleEnum::UTILISATEUR->value
+            ]),
             'revenu_mensuel' => 250,
             'solde' => 50,
         ]);
@@ -85,7 +87,9 @@ class RegistrationTest extends TestCase
         // Le compte doit quand même être utilisateur
         $this->assertDatabaseHas('users', [
             'email' => 'user@example.com',
-            'role' => RoleEnum::UTILISATEUR->value,
+            'role' => json_encode([
+            RoleEnum::UTILISATEUR->value
+        ]),
         ]);
 
         // Il ne doit jamais devenir administrateur

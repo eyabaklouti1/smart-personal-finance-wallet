@@ -30,10 +30,10 @@ class AdminSeederTest extends TestCase
 
         $this->assertNotNull($admin);
 
-        $this->assertSame(
-            RoleEnum::ADMINISTRATEUR,
-            $admin->role
-        );
+        $this->assertContains(
+    RoleEnum::ADMINISTRATEUR->value,
+    $admin->role
+);
 
         $this->assertNull(
             $admin->revenu_mensuel
