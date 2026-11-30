@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\User;
 use App\Services\CategorieAccessService;
 use App\Services\FinancialOverviewService;
+use App\Services\Notifications\BudgetNotificationService;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,8 @@ class TransactionController extends Controller
 {
     public function __construct(
         private readonly FinancialOverviewService $financialOverviewService,
-        private readonly CategorieAccessService $categorieAccessService
+        private readonly CategorieAccessService $categorieAccessService,
+        private readonly BudgetNotificationService $budgetNotificationService
     ) {}
 
     /**
@@ -30,18 +32,18 @@ class TransactionController extends Controller
         $user = $request->user();
 
         /*
-        |--------------------------------------------------------------------------
-        | Requête de base
-        |--------------------------------------------------------------------------
-        |
-        | On récupère uniquement les transactions
-        | appartenant à l'utilisateur connecté.
-        |
-        | Les transactions manuelles ET les transactions
-        | automatiques d'épargne restent visibles
-        | dans l'historique.
-        |
-        */
+         |--------------------------------------------------------------------------
+         | Requête de base
+         |--------------------------------------------------------------------------
+         |
+         | On récupère uniquement les transactions
+         | appartenant à l'utilisateur connecté.
+         |
+         | Les transactions manuelles ET les transactions
+         | automatiques d'épargne restent visibles
+         | dans l'historique.
+         |
+         */
 
         $query = $user
             ->transactions()
@@ -51,20 +53,18 @@ class TransactionController extends Controller
             ]);
 
         /*
-        |--------------------------------------------------------------------------
-        | Recherche
-        |--------------------------------------------------------------------------
-        */
+         |--------------------------------------------------------------------------
+         | Recherche
+         |--------------------------------------------------------------------------
+         */
 
         if ($request->filled('q')) {
-
             $search = trim(
                 (string) $request->input('q')
             );
 
             $query->where(
                 function ($q) use ($search) {
-
                     $q->where(
                         'description',
                         'like',
@@ -80,10 +80,10 @@ class TransactionController extends Controller
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Filtre période
-        |--------------------------------------------------------------------------
-        */
+         |--------------------------------------------------------------------------
+         | Filtre période
+         |--------------------------------------------------------------------------
+         */
 
         $periode = $request->input(
             'periode',
@@ -91,7 +91,6 @@ class TransactionController extends Controller
         );
 
         if ($periode === 'mois') {
-
             $query
                 ->whereYear(
                     'date',
@@ -104,7 +103,6 @@ class TransactionController extends Controller
         }
 
         if ($periode === '3_mois') {
-
             $query->whereDate(
                 'date',
                 '>=',
@@ -115,7 +113,6 @@ class TransactionController extends Controller
         }
 
         if ($periode === 'annee') {
-
             $query->whereYear(
                 'date',
                 now()->year
@@ -123,29 +120,25 @@ class TransactionController extends Controller
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Filtre catégorie
-        |--------------------------------------------------------------------------
-        */
+         |--------------------------------------------------------------------------
+         | Filtre catégorie
+         |--------------------------------------------------------------------------
+         */
 
         if ($request->filled('categorie_id')) {
-
             $query->where(
                 'categorie_id',
-                $request->integer(
-                    'categorie_id'
-                )
+                $request->integer('categorie_id')
             );
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Filtre type
-        |--------------------------------------------------------------------------
-        */
+         |--------------------------------------------------------------------------
+         | Filtre type
+         |--------------------------------------------------------------------------
+         */
 
         if ($request->filled('type')) {
-
             $query->where(
                 'type',
                 $request->input('type')
@@ -153,17 +146,17 @@ class TransactionController extends Controller
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | Résumé dynamique des résultats filtrés
-        |--------------------------------------------------------------------------
-        |
-        | Ici on conserve toutes les transactions,
-        | y compris celles liées à l'épargne.
-        |
-        | Cela permet au bilan filtré de correspondre
-        | exactement aux mouvements affichés.
-        |
-        */
+         |--------------------------------------------------------------------------
+         | Résumé dynamique des résultats filtrés
+         |--------------------------------------------------------------------------
+         |
+         | Ici on conserve toutes les transactions,
+         | y compris celles liées à l'épargne.
+         |
+         | Cela permet au bilan filtré de correspondre
+         | exactement aux mouvements affichés.
+         |
+         */
 
         $transactionsCount =
             (clone $query)->count();
@@ -205,10 +198,10 @@ class TransactionController extends Controller
                 );
 
         /*
-        |--------------------------------------------------------------------------
-        | Pagination
-        |--------------------------------------------------------------------------
-        */
+         |--------------------------------------------------------------------------
+         | Pagination
+         |--------------------------------------------------------------------------
+         */
 
         $transactions =
             $query
@@ -218,25 +211,23 @@ class TransactionController extends Controller
                 ->withQueryString();
 
         /*
-        |--------------------------------------------------------------------------
-        | Catégories accessibles
-        |--------------------------------------------------------------------------
-        |
-        | Le service exclut automatiquement :
-        |
-        | - les catégories appartenant à un autre user
-        | - les catégories système
-        |
-        */
+         |--------------------------------------------------------------------------
+         | Catégories accessibles
+         |--------------------------------------------------------------------------
+         |
+         | Le service exclut automatiquement :
+         |
+         | - les catégories appartenant à un autre user
+         | - les catégories système
+         |
+         */
 
         [
             $globalCategories,
             $personalCategories,
         ] = $this
             ->categorieAccessService
-            ->categoriesForUser(
-                $user
-            );
+            ->categoriesForUser($user);
 
         return view(
             'transactions.index',
@@ -281,8 +272,7 @@ class TransactionController extends Controller
         StoreTransactionRequest $request
     ): RedirectResponse {
 
-        $validated =
-            $request->validated();
+        $validated = $request->validated();
 
         DB::transaction(
             function () use (
@@ -302,6 +292,19 @@ class TransactionController extends Controller
                         ->firstOrFail();
 
                 /*
+                 * Sprint 4 - Notifications
+                 *
+                 * Mémoriser les budgets déjà
+                 * dépassés AVANT la création.
+                 *
+                 * Cette vérification se fait
+                 * sous le verrou utilisateur.
+                 */
+                $beforeIds =
+                    $this->budgetNotificationService
+                        ->exceededBudgetIds($user);
+
+                /*
                  * Vérifier que la catégorie
                  * appartient bien aux catégories
                  * utilisables par cet utilisateur.
@@ -314,9 +317,7 @@ class TransactionController extends Controller
                     ->categorieAccessService
                     ->findAccessibleForUser(
                         $user,
-                        (int) $validated[
-                            'categorie_id'
-                        ]
+                        (int) $validated['categorie_id']
                     );
 
                 /*
@@ -327,9 +328,7 @@ class TransactionController extends Controller
                     ->ensureCanCreate(
                         $user,
                         $validated['type'],
-                        (string) $validated[
-                            'montant'
-                        ]
+                        (string) $validated['montant']
                     );
 
                 /*
@@ -345,19 +344,36 @@ class TransactionController extends Controller
                         array_merge(
                             $validated,
                             [
-                                'origine' => OrigineTransaction::MANUELLE->value,
+                                'origine' =>
+                                    OrigineTransaction::MANUELLE->value,
 
                                 'objectif_epargne_id' => null,
                             ]
                         )
                     );
+
+                /*
+                 * Sprint 4 - Notifications
+                 *
+                 * Après la création, vérifier
+                 * si un budget vient d'être
+                 * dépassé.
+                 *
+                 * L'enregistrement de la
+                 * notification fait partie
+                 * de la transaction SQL.
+                 */
+                $this
+                    ->budgetNotificationService
+                    ->notifyNewExceedances(
+                        $user,
+                        $beforeIds
+                    );
             }
         );
 
         return redirect()
-            ->route(
-                'transactions.index'
-            )
+            ->route('transactions.index')
             ->with(
                 'success',
                 'Transaction ajoutée avec succès.'
@@ -386,9 +402,7 @@ class TransactionController extends Controller
                 ->user()
                 ->transactions()
                 ->manuelles()
-                ->findOrFail(
-                    $id
-                );
+                ->findOrFail($id);
 
         [
             $globalCategories,
@@ -417,8 +431,7 @@ class TransactionController extends Controller
         string $id
     ): RedirectResponse {
 
-        $validated =
-            $request->validated();
+        $validated = $request->validated();
 
         DB::transaction(
             function () use (
@@ -448,11 +461,19 @@ class TransactionController extends Controller
                     $user
                         ->transactions()
                         ->manuelles()
-                        ->whereKey(
-                            $id
-                        )
+                        ->whereKey($id)
                         ->lockForUpdate()
                         ->firstOrFail();
+
+                /*
+                 * Sprint 4 - Notifications
+                 *
+                 * Mémoriser les budgets déjà
+                 * dépassés AVANT la modification.
+                 */
+                $beforeIds =
+                    $this->budgetNotificationService
+                        ->exceededBudgetIds($user);
 
                 /*
                  * Vérification catégorie.
@@ -461,9 +482,7 @@ class TransactionController extends Controller
                     ->categorieAccessService
                     ->findAccessibleForUser(
                         $user,
-                        (int) $validated[
-                            'categorie_id'
-                        ]
+                        (int) $validated['categorie_id']
                     );
 
                 /*
@@ -475,9 +494,7 @@ class TransactionController extends Controller
                         $user,
                         $transaction,
                         $validated['type'],
-                        (string) $validated[
-                            'montant'
-                        ]
+                        (string) $validated['montant']
                     );
 
                 /*
@@ -490,13 +507,25 @@ class TransactionController extends Controller
                 $transaction->update(
                     $validated
                 );
+
+                /*
+                 * Sprint 4 - Notifications
+                 *
+                 * Vérifier les nouveaux
+                 * dépassements APRÈS
+                 * la modification.
+                 */
+                $this
+                    ->budgetNotificationService
+                    ->notifyNewExceedances(
+                        $user,
+                        $beforeIds
+                    );
             }
         );
 
         return redirect()
-            ->route(
-                'transactions.index'
-            )
+            ->route('transactions.index')
             ->with(
                 'success',
                 'Transaction modifiée avec succès.'
@@ -539,9 +568,7 @@ class TransactionController extends Controller
                     $user
                         ->transactions()
                         ->manuelles()
-                        ->whereKey(
-                            $id
-                        )
+                        ->whereKey($id)
                         ->lockForUpdate()
                         ->firstOrFail();
 
@@ -566,9 +593,7 @@ class TransactionController extends Controller
         );
 
         return redirect()
-            ->route(
-                'transactions.index'
-            )
+            ->route('transactions.index')
             ->with(
                 'success',
                 'Transaction supprimée avec succès.'

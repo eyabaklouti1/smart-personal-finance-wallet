@@ -2,46 +2,34 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\RoleEnum;
 use App\Enums\TypeCategorie;
+use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\Categorie;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Analytics\AnalyticsResultService;
+use App\Services\FinancialOverviewService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly AnalyticsResultService $analyticsResultService,
+        private readonly FinancialOverviewService $financialOverviewService
+    ) {
+    }
+
     /**
-     * Afficher le dashboard administrateur.
+     * Afficher le tableau de bord administrateur.
      */
     public function index(Request $request): View
     {
-        $admin = $request->user();
-
         /*
         |--------------------------------------------------------------------------
-        | Sécurité
+        | 1. Statistiques générales
         |--------------------------------------------------------------------------
-        |
-        | Seul un administrateur peut accéder à cette page.
-        |
-        */
-
-        abort_unless(
-            $admin && $admin->isAdministrateur(),
-            403
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Utilisateurs simples
-        |--------------------------------------------------------------------------
-        |
-        | Récupérer les utilisateurs possédant le rôle utilisateur
-        | dans la colonne JSON.
-        |
         */
 
         $usersQuery = User::query()
@@ -50,61 +38,101 @@ class DashboardController extends Controller
                 RoleEnum::UTILISATEUR->value
             );
 
-        /*
-        |--------------------------------------------------------------------------
-        | Statistiques du dashboard
-        |--------------------------------------------------------------------------
-        */
-
         $stats = [
+            'totalUsers' => (clone $usersQuery)->count(),
 
-            'totalUsers' => (clone $usersQuery)
-                ->count(),
-
-            'transactions' => Transaction::query()
-                ->count(),
+            'transactions' => Transaction::query()->count(),
 
             'globalCategories' => Categorie::query()
-                ->where(
-                    'type',
-                    TypeCategorie::GLOBALE->value
-                )
+                ->where('type', TypeCategorie::GLOBALE->value)
+                ->whereNull('user_id')
                 ->count(),
         ];
 
         /*
         |--------------------------------------------------------------------------
-        | Derniers utilisateurs inscrits
+        | 2. État des comptes
         |--------------------------------------------------------------------------
         */
 
-        $latestUsers = (clone $usersQuery)
-            ->latest()
-            ->limit(6)
-            ->get();
+        $activeUsers = (clone $usersQuery)
+            ->where('is_active', true)
+            ->count();
+
+        $suspendedUsers = (clone $usersQuery)
+            ->where('is_active', false)
+            ->count();
 
         /*
         |--------------------------------------------------------------------------
-        | Catégories globales
+        | 3. Segmentation financière
         |--------------------------------------------------------------------------
         */
 
-        $globalCategories = Categorie::query()
-            ->where(
-                'type',
-                TypeCategorie::GLOBALE->value
-            )
-            ->orderBy('nom')
-            ->limit(6)
-            ->get();
+        $analytics = $this->analyticsResultService
+            ->getAdminAnalytics();
 
-        return view(
-            'admin.dashboard',
-            compact(
-                'stats',
-                'latestUsers',
-                'globalCategories'
-            )
-        );
+        $segmentation = $analytics['segmentation'] ?? [];
+
+        $segmentCounts = collect($segmentation)
+            ->groupBy('segment')
+            ->map(fn ($items) => $items->count())
+            ->all();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Indicateurs de l'utilisateur sélectionné
+        |--------------------------------------------------------------------------
+        */
+
+        $users = (clone $usersQuery)
+            ->orderBy('nom')
+            ->orderBy('prenom')
+            ->get(['id', 'nom', 'prenom', 'email']);
+
+        $selectedUser = null;
+        $financialIndicators = null;
+        $selectedSegment = null;
+
+        $selectedUserId = $request->query('user_id');
+
+        if (
+            $selectedUserId !== null &&
+            ctype_digit((string) $selectedUserId)
+        ) {
+            $selectedUser = (clone $usersQuery)
+                ->whereKey((int) $selectedUserId)
+                ->first();
+        }
+
+        if ($selectedUser) {
+            $financialIndicators = $this->financialOverviewService
+                ->getForUser($selectedUser);
+
+            $selectedSegment = collect($segmentation)
+                ->first(
+                    fn ($item) =>
+                        (int) ($item['user_id'] ?? 0)
+                        === (int) $selectedUser->id
+                );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Affichage
+        |--------------------------------------------------------------------------
+        */
+
+        return view('admin.dashboard', compact(
+            'stats',
+            'activeUsers',
+            'suspendedUsers',
+            'segmentation',
+            'segmentCounts',
+            'users',
+            'selectedUser',
+            'financialIndicators',
+            'selectedSegment'
+        ));
     }
 }

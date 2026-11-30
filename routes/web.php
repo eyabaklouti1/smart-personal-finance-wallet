@@ -1,29 +1,39 @@
+
 <?php
 
-// sprint1
+// Sprint 1
 use App\Http\Controllers\Admin\CategorieGlobaleController;
-// sprint2
+
+// Sprint 2
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoriePersonnaliseeController;
-// sprint3
+
+// Sprint 3
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
-// frontend
 use App\Http\Controllers\ObjectifEpargneController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
-use Illuminate\Support\Facades\Route;
-//Gestion user
+
+// Gestion des utilisateurs
 use App\Http\Controllers\Admin\UserManagementController;
 
+// Sprint 4
+use App\Http\Controllers\NotificationController;
 
-/* HOME */
+use Illuminate\Support\Facades\Route;
+
+
+// =========================================================
+// HOME
+// =========================================================
 
 Route::get(
     '/',
     [HomeController::class, 'index']
 )->name('home');
+
 
 // =========================================================
 // COMPTE SUSPENDU
@@ -33,6 +43,7 @@ Route::view(
     '/compte-suspendu',
     'auth.account-suspended'
 )->name('account.suspended');
+
 
 // =========================================================
 // ESPACE UTILISATEUR
@@ -44,11 +55,12 @@ Route::middleware([
     'role:utilisateur',
 ])->group(function () {
 
-    // Dashboard
+    // Dashboard utilisateur
     Route::get(
         '/dashboard',
         [DashboardController::class, 'index']
     )->name('dashboard');
+
 
     // =====================================================
     // SPRINT 2 - CATÉGORIES PERSONNALISÉES
@@ -71,6 +83,7 @@ Route::middleware([
         'categories-personnalisees.quick-store'
     );
 
+
     // =====================================================
     // SPRINT 2 - TRANSACTIONS
     // =====================================================
@@ -81,6 +94,7 @@ Route::middleware([
     )->except([
         'show',
     ]);
+
 
     // =====================================================
     // SPRINT 3 - BUDGETS
@@ -93,7 +107,11 @@ Route::middleware([
         'show',
     ]);
 
-    // Sprint3- Objectifs d'epargne
+
+    // =====================================================
+    // SPRINT 3 - OBJECTIFS D'ÉPARGNE
+    // =====================================================
+
     Route::resource(
         'objectifs-epargne',
         ObjectifEpargneController::class
@@ -121,6 +139,7 @@ Route::middleware([
 
 });
 
+
 // =========================================================
 // ESPACE ADMINISTRATEUR
 // =========================================================
@@ -139,11 +158,12 @@ Route::middleware([
         'admin.dashboard'
     );
 
+
     // =====================================================
     // GESTION DES UTILISATEURS - SPRINT 1
     // =====================================================
 
-    // Afficher la liste des utilisateurs
+    // Liste des utilisateurs
     Route::get(
         '/admin/users',
         [UserManagementController::class, 'index']
@@ -171,7 +191,7 @@ Route::middleware([
 
 
 // =========================================================
-// CATÉGORIES GLOBALES
+// CATÉGORIES GLOBALES - ADMINISTRATEUR
 // =========================================================
 
 Route::middleware([
@@ -191,6 +211,7 @@ Route::middleware([
         ]);
 
     });
+
 
 // =========================================================
 // PROFIL COMMUN UTILISATEUR / ADMINISTRATEUR
@@ -232,5 +253,67 @@ Route::middleware([
     );
 
 });
+
+
+// =========================================================
+// SPRINT 4 - GESTION DES NOTIFICATIONS
+// COMMUN UTILISATEUR / ADMINISTRATEUR
+// =========================================================
+
+Route::middleware([
+    'auth',
+    'active',
+])->group(function () {
+
+    // Afficher les notifications
+    Route::get(
+        '/notifications',
+        [
+            NotificationController::class,
+            'index',
+        ]
+    )->name(
+        'notifications.index'
+    );
+
+    // Marquer toutes les notifications comme lues
+    Route::patch(
+        '/notifications/read-all',
+        [
+            NotificationController::class,
+            'markAllAsRead',
+        ]
+    )->name(
+        'notifications.readAll'
+    );
+
+    // Marquer une notification comme lue
+    Route::patch(
+        '/notifications/{id}/read',
+        [
+            NotificationController::class,
+            'markAsRead',
+        ]
+    )->name(
+        'notifications.read'
+    );
+
+    // Supprimer une notification
+    Route::delete(
+        '/notifications/{id}',
+        [
+            NotificationController::class,
+            'destroy',
+        ]
+    )->name(
+        'notifications.destroy'
+    );
+
+});
+
+
+// =========================================================
+// AUTHENTIFICATION
+// =========================================================
 
 require __DIR__.'/auth.php';
