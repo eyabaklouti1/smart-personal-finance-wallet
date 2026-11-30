@@ -1,6 +1,6 @@
 
+import os
 import json
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -16,24 +16,29 @@ from sklearn.preprocessing import StandardScaler
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-INPUT_FILE = (
+ANALYTICS_DIR = (
     PROJECT_ROOT
     / "storage"
     / "app"
     / "private"
     / "analytics"
-    / "output"
-    / "segmentation_cleaned.json"
 )
 
-OUTPUT_DIR = (
-    PROJECT_ROOT
-    / "storage"
-    / "app"
-    / "private"
-    / "analytics"
-    / "output"
+WORK_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_WORK_DIR",
+        str(ANALYTICS_DIR / "output")
+    )
 )
+
+OUTPUT_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_OUTPUT_DIR",
+        str(ANALYTICS_DIR / "output")
+    )
+)
+
+INPUT_FILE = WORK_DIR / "segmentation_cleaned.json"
 
 RESULT_FILE = OUTPUT_DIR / "segmentation_results.json"
 CENTROIDS_FILE = OUTPUT_DIR / "segmentation_centroids.json"
@@ -46,7 +51,6 @@ FEATURES = [
     "depense_moyenne",
 ]
 
-# Nombre de groupes choisi pour le premier prototype
 N_CLUSTERS = 2
 
 
@@ -64,10 +68,12 @@ def load_dataset():
     with open(INPUT_FILE, "r", encoding="utf-8") as file:
         data = json.load(file)
 
-    df = pd.DataFrame(data)
+    if not isinstance(data, list):
+        raise ValueError(
+            "Le dataset doit contenir une liste JSON."
+        )
 
-    if df.empty:
-        raise ValueError("Le dataset est vide.")
+    df = pd.DataFrame(data)
 
     print("\nDATASET CHARGE AVEC SUCCES")
     print("Nombre d'utilisateurs :", len(df))
@@ -95,7 +101,9 @@ def prepare_data(df):
         )
 
     if df["user_id"].isna().any():
-        raise ValueError("Certains utilisateurs n'ont pas d'identifiant.")
+        raise ValueError(
+            "Certains utilisateurs n'ont pas d'identifiant."
+        )
 
     if df["user_id"].duplicated().any():
         raise ValueError(
@@ -103,20 +111,17 @@ def prepare_data(df):
             "Vérifie les agrégations dans AnalyticsDataService."
         )
 
-    # Conversion en valeurs numériques
     for col in FEATURES:
         df[col] = pd.to_numeric(
             df[col],
             errors="coerce"
         )
 
-    # Vérification des valeurs infinies
     df[FEATURES] = df[FEATURES].replace(
         [np.inf, -np.inf],
         np.nan
     )
 
-    # Remplacement des valeurs manquantes par la médiane
     for col in FEATURES:
 
         if df[col].isna().all():
@@ -129,16 +134,13 @@ def prepare_data(df):
 
             df[col] = df[col].fillna(median_value)
 
-    # Vérification des valeurs finales
     if not np.isfinite(df[FEATURES].to_numpy()).all():
         raise ValueError(
             "Des valeurs non numériques persistent dans le dataset."
         )
 
-    # Identifiants conservés séparément
     user_ids = df["user_id"].tolist()
 
-    # Matrice des variables d'apprentissage
     X = df[FEATURES].copy()
 
     print("\nPREPARATION TERMINEE")
@@ -208,13 +210,10 @@ def build_results(df, model, clusters, scaler):
 
     results["cluster_id"] = clusters.astype(int)
 
-    # Libellé neutre : le sens des groupes sera interprété
-    # après l'examen de leurs caractéristiques.
     results["segment"] = results["cluster_id"].map(
         lambda cluster: f"Segment {cluster + 1}"
     )
 
-    # Retour des centroïdes à l'échelle initiale
     centers_original = scaler.inverse_transform(
         model.cluster_centers_
     )
@@ -249,19 +248,31 @@ def export_results(results, centroids):
         exist_ok=True
     )
 
-    results.to_json(
-        RESULT_FILE,
-        orient="records",
-        force_ascii=False,
-        indent=4
-    )
+    if isinstance(results, pd.DataFrame):
+        results.to_json(
+            RESULT_FILE,
+            orient="records",
+            force_ascii=False,
+            indent=4
+        )
+    else:
+        with open(
+            RESULT_FILE,
+            "w",
+            encoding="utf-8"
+        ) as file:
+            json.dump(
+                results,
+                file,
+                ensure_ascii=False,
+                indent=4
+            )
 
     with open(
         CENTROIDS_FILE,
         "w",
         encoding="utf-8"
     ) as file:
-
         json.dump(
             centroids,
             file,
@@ -323,31 +334,37 @@ def main():
     print("       FINANCIAL USER SEGMENTATION - K-MEANS")
     print("=" * 60)
 
-    try:
+    df = load_dataset()
 
-        df = load_dataset()
+    # Aucun utilisateur ou historique insuffisant
+    if len(df) < 3:
 
-        df, X, user_ids = prepare_data(df)
-
-        X_scaled, scaler = normalize_data(X)
-
-        model, clusters = apply_kmeans(X_scaled)
-
-        results, centroids = build_results(
-            df,
-            model,
-            clusters,
-            scaler
+        print(
+            "\nSegmentation indisponible : "
+            "moins de trois utilisateurs analysables."
         )
 
-        export_results(results, centroids)
+        export_results([], [])
 
-        display_results(results, centroids)
+        print("Segmentation terminée sans apprentissage.")
+        return
 
-    except (FileNotFoundError, ValueError, OSError) as error:
+    df, X, user_ids = prepare_data(df)
 
-        print("\nERREUR :", error)
-        raise
+    X_scaled, scaler = normalize_data(X)
+
+    model, clusters = apply_kmeans(X_scaled)
+
+    results, centroids = build_results(
+        df,
+        model,
+        clusters,
+        scaler
+    )
+
+    export_results(results, centroids)
+
+    display_results(results, centroids)
 
 
 if __name__ == "__main__":
