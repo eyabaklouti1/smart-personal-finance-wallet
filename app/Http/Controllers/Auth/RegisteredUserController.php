@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\NouvelleInscriptionNotification;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class RegisteredUserController extends Controller
             ],
         ]);
 
+        // 1. Création de l'utilisateur
         $user = new User;
 
         $user->nom = $validated['nom'];
@@ -93,10 +95,44 @@ class RegisteredUserController extends Controller
 
         $user->save();
 
+        // 2. Événement Laravel d'inscription
         event(new Registered($user));
 
+        // 3. Notification aux administrateurs
+        $nomComplet = trim(
+            $user->prenom . ' ' . $user->nom
+        );
+
+        $administrateurs = User::all()->filter(
+            function (User $compte) {
+                $roles = $compte->role;
+
+                if (is_string($roles)) {
+                    $roles = json_decode($roles, true);
+                }
+
+                return is_array($roles)
+                    && in_array(
+                        RoleEnum::ADMINISTRATEUR->value,
+                        $roles,
+                        true
+                    );
+            }
+        );
+
+        foreach ($administrateurs as $administrateur) {
+            $administrateur->notify(
+                new NouvelleInscriptionNotification(
+                    $user->id,
+                    $nomComplet
+                )
+            );
+        }
+
+        // 4. Connexion automatique
         Auth::login($user);
 
+        // 5. Redirection vers le dashboard
         return redirect()->route('dashboard');
     }
 }

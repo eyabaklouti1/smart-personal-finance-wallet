@@ -1,4 +1,5 @@
 
+import os
 import json
 from pathlib import Path
 
@@ -13,24 +14,29 @@ import pandas as pd
 # Racine du projet Laravel
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-# Dossier contenant les fichiers JSON exportés par Laravel
-INPUT_DIR = (
+# Dossier principal Analytics
+ANALYTICS_DIR = (
     PROJECT_ROOT
     / "storage"
     / "app"
     / "private"
     / "analytics"
-    / "input"
 )
 
-# Dossier de sauvegarde des données nettoyées
-OUTPUT_DIR = (
-    PROJECT_ROOT
-    / "storage"
-    / "app"
-    / "private"
-    / "analytics"
-    / "output"
+# Dossier contenant les fichiers JSON exportés par Laravel
+INPUT_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_INPUT_DIR",
+        str(ANALYTICS_DIR / "input")
+    )
+)
+
+# Dossier de travail pour les données nettoyées
+OUTPUT_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_WORK_DIR",
+        str(ANALYTICS_DIR / "output")
+    )
 )
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -132,7 +138,6 @@ def preprocess_anomalies():
         print("Aucune dépense disponible.")
         return df
 
-   
     required_columns = [
         "transaction_id",
         "user_id",
@@ -142,7 +147,6 @@ def preprocess_anomalies():
         "jour",
         "mois"
     ]
-
 
     missing = [
         col for col in required_columns
@@ -171,7 +175,6 @@ def preprocess_anomalies():
         ]
     )
 
-    
     # Supprimer les valeurs invalides
     df = df[
         (df["montant"] > 0)
@@ -187,7 +190,6 @@ def preprocess_anomalies():
             "Plusieurs lignes possèdent le même identifiant de transaction."
         )
 
-
     # Nettoyer les catégories
     df["categorie"] = (
         df["categorie"]
@@ -201,9 +203,8 @@ def preprocess_anomalies():
         "categorie"
     ] = "Sans catégorie"
 
-    # Suppression des doublons
-    df = remove_duplicates(df)
-
+    # Conserver les transactions distinctes
+    # L'unicité est vérifiée par transaction_id
     df = df.reset_index(drop=True)
 
     print(f"Dépenses conservées : {len(df)}")

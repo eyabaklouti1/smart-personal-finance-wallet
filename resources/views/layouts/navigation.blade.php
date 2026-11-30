@@ -232,9 +232,16 @@
 
             @endif
 
+        
         @endforeach
 
+        {{-- Sprint 4 : Notifications --}}
+        <div class="mt-4 border-t border-white/15 pt-4">
+            <x-notification-bell />
+        </div>
+
     </nav>
+
 
 
 
@@ -433,18 +440,25 @@
 
 
 
-        <button
-            type="button"
-            @click="open = !open"
-            class="
-                rounded-xl
-                border
-                border-white/20
-                p-2
-            "
-        >
-            ☰
-        </button>
+        
+    {{-- Sprint 4 : Notifications mobile --}}
+    <div class="ml-auto mr-3">
+        <x-notification-bell />
+    </div>
+
+    {{-- Bouton menu mobile --}}
+    <button
+        type="button"
+        @click="open = !open"
+        class="
+            rounded-xl
+            border
+            border-white/20
+            p-2
+        "
+    >
+        ☰
+    </button>
 
     </div>
 

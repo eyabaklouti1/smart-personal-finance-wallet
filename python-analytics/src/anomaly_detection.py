@@ -1,4 +1,5 @@
 
+import os
 import json
 from pathlib import Path
 
@@ -12,25 +13,29 @@ from sklearn.ensemble import IsolationForest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-INPUT_FILE = (
+ANALYTICS_DIR = (
     PROJECT_ROOT
     / "storage"
     / "app"
     / "private"
     / "analytics"
-    / "output"
-    / "anomalies_cleaned.json"
 )
 
-OUTPUT_DIR = (
-    PROJECT_ROOT
-    / "storage"
-    / "app"
-    / "private"
-    / "analytics"
-    / "output"
+WORK_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_WORK_DIR",
+        str(ANALYTICS_DIR / "output")
+    )
 )
 
+OUTPUT_DIR = Path(
+    os.environ.get(
+        "ANALYTICS_OUTPUT_DIR",
+        str(ANALYTICS_DIR / "output")
+    )
+)
+
+INPUT_FILE = WORK_DIR / "anomalies_cleaned.json"
 OUTPUT_FILE = OUTPUT_DIR / "anomalies_results.json"
 
 
@@ -65,13 +70,10 @@ def load_data():
         "mois"
     ]
 
-    # Aucun enregistrement à analyser
     if df.empty:
         print("Aucune dépense disponible pour l'analyse.")
 
-        return pd.DataFrame(
-            columns=required_columns
-        )
+        return pd.DataFrame(columns=required_columns)
 
     missing = [
         col for col in required_columns
@@ -83,7 +85,6 @@ def load_data():
             f"Colonnes manquantes : {missing}"
         )
 
-    # Vérifier les identifiants de transactions
     transaction_ids = pd.to_numeric(
         df["transaction_id"],
         errors="coerce"
@@ -115,7 +116,6 @@ def load_data():
 
 def prepare_features(df):
 
-    # Conserver les variables utilisées par le modèle
     features = df[
         ["montant", "jour", "mois", "categorie"]
     ].copy()
@@ -141,7 +141,6 @@ def prepare_features(df):
         .astype(str)
     )
 
-    # Vérifier les valeurs numériques
     if features[
         ["montant", "jour", "mois"]
     ].isnull().any().any():
@@ -150,7 +149,6 @@ def prepare_features(df):
             "Certaines variables numériques sont invalides."
         )
 
-    # Transformer les catégories en variables numériques
     features = pd.get_dummies(
         features,
         columns=["categorie"],
@@ -174,11 +172,8 @@ def detect_anomalies(df, features):
 
     predictions = model.fit_predict(features)
 
-    # 1 = normal ; -1 = anomalie
     df["is_anomaly"] = predictions == -1
 
-    # Plus le score est élevé, plus l'observation
-    # est considérée comme anormale.
     df["anomaly_score"] = (
         -model.decision_function(features)
     ).round(6)
@@ -233,7 +228,6 @@ def main():
 
     df = load_data()
 
-    # Gérer le cas où aucune dépense n'existe
     if df.empty:
 
         df["is_anomaly"] = pd.Series(dtype=bool)
