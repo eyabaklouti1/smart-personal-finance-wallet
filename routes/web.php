@@ -16,7 +16,8 @@ use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 //Gestion user
 use App\Http\Controllers\Admin\UserManagementController;
-
+//sprint4
+use App\Services\Analytics\AnalyticsDataService;
 
 /* HOME */
 
@@ -119,6 +120,13 @@ Route::middleware([
         'objectifs-epargne.retirer'
     );
 
+});
+Route::get('/test-analytics', function (
+    AnalyticsDataService $service
+) {
+    return response()->json(
+        $service->getDatasets()
+    );
 });
 
 // =========================================================
